@@ -11,5 +11,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".VideoEditActivity" android:exported="false" />
+        <activity android:name=".AudioEditActivity" android:exported="false" />
+        <activity android:name=".PhotoEditActivity" android:exported="false" />
     </application>
 </manifest>
