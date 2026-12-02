@@ -15,6 +15,7 @@ import java.util.List;
  */
 public class PresetActivity extends Activity {
     private TextView statusText;
+    private int chosenGenre = -1;
     private static final String[] GENRES = {
         "Pop", "Rock", "Hip-Hop", "EDM", "Jazz", "Klasik", "Dangdut", "Koplo", "Akustik", "Vokal",
         "Podcast", "R&B", "Reggae", "Metal", "Folk", "Blues", "Funk", "Trap", "Lo-Fi", "Gospel"
@@ -30,18 +31,35 @@ public class PresetActivity extends Activity {
         statusText = findViewById(R.id.statusText);
         setStatus("Preset mastering. Ada 200 preset profesional. Pilih satu, suaranya langsung berubah.");
 
-        List<String> names = new ArrayList<>();
-        for (String g : GENRES) for (String s : STYLES) names.add(g + " — " + s);
+        // Daftar pilihan dua tahap, seperti campur audio: pilih genre dulu, baru pilih gaya. Total 20 x 10 = 200 preset.
         ListView list = findViewById(R.id.presetList);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names);
-        list.setAdapter(adapter);
+        showGenres(list);
         list.setOnItemClickListener((parent, view, pos, id) -> {
-            int genre = pos / STYLES.length;
-            int style = pos % STYLES.length;
-            applyPreset(genre, style, names.get(pos));
+            if (chosenGenre < 0) {
+                chosenGenre = pos;
+                setStatus("Genre " + GENRES[pos] + " dipilih. Sekarang pilih gayanya. Ada 10 gaya.");
+                showStyles(list);
+            } else {
+                applyPreset(chosenGenre, pos, GENRES[chosenGenre] + " — " + STYLES[pos]);
+                chosenGenre = -1;
+                showGenres(list);
+            }
         });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
+    }
+
+    private void showGenres(ListView list) {
+        List<String> names = new ArrayList<>();
+        for (String g : GENRES) names.add(g);
+        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
+        setStatus("Preset mastering. Pilih genre dulu. Ada 20 genre, tiap genre ada 10 gaya, total 200 preset.");
+    }
+
+    private void showStyles(ListView list) {
+        List<String> names = new ArrayList<>();
+        for (String s : STYLES) names.add(s);
+        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
     }
 
     private void applyPreset(int genre, int style, String name) {
