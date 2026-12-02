@@ -17,6 +17,7 @@
     <Button android:id="@+id/stereoMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stereo (Kiri dan Kanan)" />
     <Button android:id="@+id/vocalMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="AI Pisah Vokal dan Musik" />
     <Button android:id="@+id/reverbMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema (Reverb)" />
+    <Button android:id="@+id/exportFormatMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Format Lengkap (WAV, MP3, M4A, FLAC)" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
 </LinearLayout>
