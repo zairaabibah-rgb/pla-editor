@@ -6,6 +6,11 @@
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Equalizer" android:textSize="20sp" />
     <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
     <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Audio" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pilih jumlah band" />
+    <Button android:id="@+id/band10Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="10 Band" />
+    <Button android:id="@+id/band16Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="16 Band" />
+    <Button android:id="@+id/band24Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="24 Band" />
+    <Button android:id="@+id/band32Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="32 Band" />
     <LinearLayout android:id="@+id/eqBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <Button android:id="@+id/flatBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reset Rata" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
