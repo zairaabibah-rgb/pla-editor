@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mastering" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Audio" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Preset mastering" />
+    <Button android:id="@+id/presetStreaming" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset Streaming" />
+    <Button android:id="@+id/presetRadio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset Radio" />
+    <Button android:id="@+id/presetCd" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset CD" />
+    <Button android:id="@+id/presetLembut" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset Lembut" />
+    <Button android:id="@+id/presetKeras" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset Keras" />
+    <Button android:id="@+id/presetVokal" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset Vokal Jelas" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Loudness (LUFS)" />
+    <SeekBar android:id="@+id/loudBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kompresi" />
+    <SeekBar android:id="@+id/compBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Limiter" />
+    <SeekBar android:id="@+id/limitBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bass" />
+    <SeekBar android:id="@+id/bassBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mid" />
+    <SeekBar android:id="@+id/midBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Treble" />
+    <SeekBar android:id="@+id/trebleBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <Button android:id="@+id/normBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Normalisasi -14 LUFS" />
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
+</LinearLayout>
+</ScrollView>
