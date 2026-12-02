@@ -25,6 +25,26 @@
     <SeekBar android:id="@+id/midBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Treble" />
     <SeekBar android:id="@+id/trebleBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Target platform DSP" android:textSize="18sp" />
+    <Button android:id="@+id/platSpotifyBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Spotify -14 LUFS" />
+    <Button android:id="@+id/platAppleBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Apple Music -16 LUFS" />
+    <Button android:id="@+id/platYoutubeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="YouTube -14 LUFS" />
+    <Button android:id="@+id/platDeezerBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Deezer -15 LUFS" />
+    <Button android:id="@+id/platClubBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Club / DJ -9 LUFS" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lebar stereo (0-200 persen)" />
+    <SeekBar android:id="@+id/widthBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="100" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bass mono di bawah (Hz)" />
+    <SeekBar android:id="@+id/bassMonoBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="280" android:progress="120" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Potong rendah HPF (Hz)" />
+    <SeekBar android:id="@+id/hpfBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="180" android:progress="0" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kompresor multiband" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kompresi Low" />
+    <SeekBar android:id="@+id/compLowBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="9" android:progress="2" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kompresi Mid" />
+    <SeekBar android:id="@+id/compMidBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="9" android:progress="2" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kompresi High" />
+    <SeekBar android:id="@+id/compHighBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="9" android:progress="2" />
+    <Button android:id="@+id/abBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Banding A/B (Asli vs Mastering)" />
     <Button android:id="@+id/dspBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siapkan Kualitas DSP (-14 LUFS)" />
     <Button android:id="@+id/normBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Normalisasi -14 LUFS" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kontrol per channel — kiri dan kanan (stereo, bukan gema)" android:textSize="18sp" />
