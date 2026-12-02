@@ -16,6 +16,30 @@
     <Button android:id="@+id/blurBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buram" />
     <Button android:id="@+id/textBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tambah Teks" />
     <Button android:id="@+id/aiBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Saran Filter AI Lokal" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ukuran foto" android:textSize="18sp" />
+    <Button android:id="@+id/ratio169Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="16 banding 9" />
+    <Button android:id="@+id/ratio916Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="9 banding 16" />
+    <Button android:id="@+id/ratio11Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1 banding 1" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Resolusi ekspor (600 sampai 6000 pixel)" android:textSize="18sp" />
+    <Button android:id="@+id/size600Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="600 pixel" />
+    <Button android:id="@+id/size1080Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1080 pixel" />
+    <Button android:id="@+id/size1920Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1920 pixel" />
+    <Button android:id="@+id/size3000Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="3000 pixel" />
+    <Button android:id="@+id/size6000Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="6000 pixel" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Format gambar" android:textSize="18sp" />
+    <Button android:id="@+id/fmtJpgBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Format JPG" />
+    <Button android:id="@+id/fmtPngBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Format PNG" />
+    <Button android:id="@+id/fmtWebpBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Format WEBP" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Filter" android:textSize="18sp" />
+    <Button android:id="@+id/vividBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Vivid" />
+    <Button android:id="@+id/warmBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Hangat" />
+    <Button android:id="@+id/coolBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Dingin" />
+    <Button android:id="@+id/vintageBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Vintage" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Stiker" android:textSize="18sp" />
+    <Button android:id="@+id/stickerStarBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Bintang" />
+    <Button android:id="@+id/stickerHeartBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Hati" />
+    <Button android:id="@+id/stickerSmileBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Senyum" />
+    <Button android:id="@+id/stickerFireBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Api" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Foto" />
 </LinearLayout>
 </ScrollView>
