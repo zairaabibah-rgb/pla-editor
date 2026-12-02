@@ -56,16 +56,27 @@ public class EqualizerActivity extends Activity {
         });
     }
 
+    /** Frekuensi awal tiap jumlah band, sesuai standar: 10 band mulai 60 Hz, 16 band mulai 44 Hz, 24 band mulai 31 Hz, 32 band mulai 20 Hz, semua sampai 20.000 Hz. */
+    private int startFreq(int count) {
+        if (count == 10) return 60;
+        if (count == 16) return 44;
+        if (count == 24) return 31;
+        return 20;
+    }
+
     private void buildSliders(int count) {
         box.removeAllViews();
         AudioEngine eng = AudioEngine.get();
         short realBands = eng.equalizer != null ? eng.equalizer.getNumberOfBands() : 5;
+        int start = startFreq(count);
         for (int i = 0; i < count; i++) {
             final int slider = i;
             // Slider virtual dipetakan ke band asli terdekat, supaya suaranya benar-benar berubah.
             final int realBand = (int) ((long) i * realBands / count);
+            // Frekuensi tiap band, tersebar logaritmik dari frekuensi awal sampai 20.000 Hz.
+            int freq = (int) (start * Math.pow(20000.0 / start, (double) i / Math.max(1, count - 1)));
             TextView label = new TextView(this);
-            label.setText("Band " + (i + 1) + " dari " + count);
+            label.setText("Band " + (i + 1) + " dari " + count + " — " + freq + " Hz");
             box.addView(label);
             SeekBar bar = new SeekBar(this);
             bar.setMax(3000); bar.setProgress(1500);
