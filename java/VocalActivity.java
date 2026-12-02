@@ -31,6 +31,25 @@ import ai.onnxruntime.OrtSession;
  */
 public class VocalActivity extends Activity {
     private TextView statusText;
+    private Button analyzeBtn;
+
+    /** Tulisan tombol unduh selalu jujur mengikuti keadaan sebenarnya:
+     * belum unduh, sebagian (lanjutkan, bukan mulai dari nol), sedang mengunduh (ada persen),
+     * atau sudah diunduh. Jadi tidak ada tombol palsu. */
+    private void updateDownloadBtn() {
+        if (analyzeBtn == null) return;
+        File f = modelFile();
+        if (f.exists() && f.length() > 300_000_000) {
+            analyzeBtn.setText("Model AI Sudah Diunduh");
+            analyzeBtn.setEnabled(true);
+        } else if (f.exists() && f.length() > 0) {
+            analyzeBtn.setText("Lanjutkan Unduh Model AI (" + (f.length() / 1024 / 1024) + " MB dari 316 MB)");
+            analyzeBtn.setEnabled(true);
+        } else {
+            analyzeBtn.setText("Unduh Model AI (Sekali Saja)");
+            analyzeBtn.setEnabled(true);
+        }
+    }
     private AudioEngine eng;
     private static final String MODEL_URL = "https://huggingface.co/StemSplitio/htdemucs-ft-vocals-onnx/resolve/main/htdemucs_ft_vocals.onnx";
     private static final String MODEL_NAME = "htdemucs_ft_vocals.onnx";
@@ -62,13 +81,18 @@ public class VocalActivity extends Activity {
             if (eng.isPlaying()) { eng.pause(); setStatus("Audio dijeda."); }
             else { eng.play(); setStatus("Audio sedang diputar."); }
         });
-        Button analyzeBtn = findViewById(R.id.analyzeBtn);
-        analyzeBtn.setText("Unduh Model AI (Sekali Saja)");
+        analyzeBtn = findViewById(R.id.analyzeBtn);
+        updateDownloadBtn();
         analyzeBtn.setOnClickListener(v -> {
+            File f = modelFile();
+            if (f.exists() && f.length() > 300_000_000) {
+                setStatus("Model AI sudah diunduh dan tersimpan di HP (" + (f.length() / 1024 / 1024) + " MB, 100 persen). Tidak perlu unduh lagi, langsung pilih Pisah Vokal atau Pisah Musik.");
+                return;
+            }
             setStatus("Mengunduh model AI kualitas terbaik, 316 MB. Pakai WiFi, jangan tutup aplikasi.");
             new Thread(() -> {
                 String msg = downloadModel();
-                runOnUiThread(() -> setStatus(msg));
+                runOnUiThread(() -> { setStatus(msg); updateDownloadBtn(); });
             }).start();
         });
         Button vocalBtn = findViewById(R.id.vocalBtn);
@@ -137,7 +161,15 @@ public class VocalActivity extends Activity {
                     lastReport = got;
                     int pct = (int) (got * 100 / full);
                     String msg = "Mengunduh model AI: " + (got / 1024 / 1024) + " MB dari " + (full / 1024 / 1024) + " MB (" + pct + " persen).";
-                    runOnUiThread(() -> setStatus(msg));
+                    final int pctFinal = pct;
+                    final String msgFinal = msg;
+                    runOnUiThread(() -> {
+                        setStatus(msgFinal);
+                        if (analyzeBtn != null) {
+                            analyzeBtn.setText("Mengunduh Model AI... " + pctFinal + "%");
+                            analyzeBtn.setEnabled(false);
+                        }
+                    });
                     NotificationHelper.showProgress(this, "PLA Editor mengunduh model AI", msg, pct, 100);
                 }
             }
@@ -261,6 +293,7 @@ public class VocalActivity extends Activity {
             File model = modelFile();
             if (!model.exists() || model.length() < 100_000_000) {
                 String dl = downloadModel();
+                runOnUiThread(() -> updateDownloadBtn());
                 if (!model.exists() || model.length() < 100_000_000) return "Model AI belum ada. " + dl;
             }
             Pcm pcm = decodePcm();
