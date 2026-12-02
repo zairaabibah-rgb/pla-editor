@@ -13,10 +13,22 @@ dan semua pesan status dibacakan lewat teks status.
 
 ## Cara jalan
 ```
+cd java
 javac *.java
 java Main
 ```
 Butuh Java 17+ dan ffmpeg untuk video dan audio.
+
+## Susunan folder — rapi
+```
+pla-editor/
+  java/        semua file Java, masing-masing sendiri-sendiri
+  .github/     workflow GitHub Actions
+  docs/        panduan aksesibilitas dan fitur
+  README.md
+  build.bat
+  build.sh
+```
 
 ## 32-bit dan 64-bit
 Wajib bisa dipakai di 32-bit dan 64-bit.
