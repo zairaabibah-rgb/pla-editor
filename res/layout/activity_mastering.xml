@@ -45,6 +45,7 @@
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kompresi High" />
     <SeekBar android:id="@+id/compHighBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="9" android:progress="2" />
     <Button android:id="@+id/abBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Banding A/B (Asli vs Mastering)" />
+    <Button android:id="@+id/presetBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lihat 200 Preset Mastering" />
     <Button android:id="@+id/dspBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siapkan Kualitas DSP (-14 LUFS)" />
     <Button android:id="@+id/normBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Normalisasi -14 LUFS" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kontrol per channel — kiri dan kanan (stereo, bukan gema)" android:textSize="18sp" />
