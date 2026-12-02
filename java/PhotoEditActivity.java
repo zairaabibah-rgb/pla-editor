@@ -145,6 +145,9 @@ public class PhotoEditActivity extends Activity {
         addButton(R.id.stickerHeartBtn, "Stiker Hati", () -> { drawSticker("❤️"); setStatus("Stiker hati ditempel di foto."); });
         addButton(R.id.stickerSmileBtn, "Stiker Senyum", () -> { drawSticker("😀"); setStatus("Stiker senyum ditempel di foto."); });
         addButton(R.id.stickerFireBtn, "Stiker Api", () -> { drawSticker("🔥"); setStatus("Stiker api ditempel di foto."); });
+        addButton(R.id.stickerListBtn, "Pilih Stiker (200)", () -> startActivityForResult(new Intent(this, StickerActivity.class), 2));
+        addButton(R.id.filterListBtn, "Pilih Filter", () -> startActivityForResult(new Intent(this, FilterActivity.class), 3));
+        addButton(R.id.writeTextBtn, "Tulis Teks di Foto", () -> startActivityForResult(new Intent(this, TextActivity.class), 4));
         addButton(R.id.exportBtn, "Ekspor Foto", () -> {
             try {
                 Bitmap scaled = scaleToSize(bitmap);
@@ -184,6 +187,18 @@ public class PhotoEditActivity extends Activity {
         return Bitmap.createScaledBitmap(b, nw, nh, true);
     }
 
+    private void drawText(String text, int color) {
+        if (bitmap == null) return;
+        Bitmap out = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas c = new Canvas(out);
+        Paint p2 = new Paint();
+        p2.setColor(color);
+        p2.setTextSize(120);
+        c.drawText(text, 60, bitmap.getHeight() - 100, p2);
+        bitmap = out;
+        photoView.setImageBitmap(bitmap);
+    }
+
     private void drawSticker(String sticker) {
         if (bitmap == null) return;
         Bitmap out = bitmap.copy(Bitmap.Config.ARGB_8888, true);
@@ -198,7 +213,8 @@ public class PhotoEditActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode == RESULT_OK && data != null) {
+        if (resultCode != RESULT_OK || data == null) return;
+        if (requestCode == 1) {
             try {
                 InputStream in = getContentResolver().openInputStream(data.getData());
                 bitmap = BitmapFactory.decodeStream(in);
@@ -206,6 +222,17 @@ public class PhotoEditActivity extends Activity {
                 photoView.setImageBitmap(bitmap);
                 setStatus("Foto dipilih. Sekarang bisa diedit.");
             } catch (Exception e) { setStatus("Foto tidak bisa dibuka: " + e.getMessage()); }
+        } else if (requestCode == 2) {
+            String s = data.getStringExtra("sticker");
+            if (s != null) { drawSticker(s); setStatus("Stiker " + s + " ditempel di foto."); }
+        } else if (requestCode == 3) {
+            String f = data.getStringExtra("filter");
+            if (f != null) { applyColorMatrix(Filters.matrixFor(f)); setStatus("Filter " + f + " diterapkan di foto."); }
+        } else if (requestCode == 4) {
+            String txt = data.getStringExtra("text");
+            int col = data.getIntExtra("color", android.graphics.Color.WHITE);
+            String colName = data.getStringExtra("colorName");
+            if (txt != null) { drawText(txt, col); setStatus("Teks " + txt + " warna " + colName + " ditulis di foto."); }
         }
     }
 
