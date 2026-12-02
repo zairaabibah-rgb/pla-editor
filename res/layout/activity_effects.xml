@@ -14,6 +14,7 @@
     <Button android:id="@+id/reverbBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reverb" />
     <Button android:id="@+id/aiBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Perbaiki dengan AI Lokal" />
     <Button android:id="@+id/mixBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur Musik dan Vokal" />
+    <Button android:id="@+id/cleanBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bersihkan Jejak AI (Suno)" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
 </LinearLayout>
