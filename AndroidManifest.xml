@@ -28,5 +28,8 @@
         <activity android:name=".StickerActivity" android:exported="false" />
         <activity android:name=".FilterActivity" android:exported="false" />
         <activity android:name=".TextActivity" android:exported="false" />
+        <activity android:name=".BeautyActivity" android:exported="false" />
+        <activity android:name=".OutfitActivity" android:exported="false" />
+        <activity android:name=".StudioActivity" android:exported="false" />
     </application>
 </manifest>
