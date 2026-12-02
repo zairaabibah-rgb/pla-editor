@@ -7,17 +7,20 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-/** Layar Equalizer sendiri: slider tiap band, 10 band dan 32 band. */
+/** Layar Equalizer sendiri: pilih dulu 10, 16, 24, atau 32 band, baru slidernya muncul sebanyak itu. */
 public class EqualizerActivity extends Activity {
     private TextView statusText;
+    private LinearLayout box;
+    private int bandCount = 10;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_equalizer);
         statusText = findViewById(R.id.statusText);
+        box = findViewById(R.id.eqBox);
         AudioEngine eng = AudioEngine.get();
-        setStatus("Equalizer. Geser slider tiap band, suara langsung berubah saat lagu diputar.");
+        setStatus("Equalizer. Pilih dulu jumlah bandnya, lalu geser slidernya.");
 
         Button playBtn = findViewById(R.id.playBtn);
         playBtn.setOnClickListener(v -> {
@@ -25,32 +28,58 @@ public class EqualizerActivity extends Activity {
             else { eng.play(); setStatus("Audio sedang diputar. Geser slider untuk mendengar perubahan."); }
         });
 
-        LinearLayout box = findViewById(R.id.eqBox);
-        short bands = eng.equalizer != null ? eng.equalizer.getNumberOfBands() : 10;
-        for (int i = 0; i < bands; i++) {
-            final int band = i;
+        setCountBtn(R.id.band10Btn, 10);
+        setCountBtn(R.id.band16Btn, 16);
+        setCountBtn(R.id.band24Btn, 24);
+        setCountBtn(R.id.band32Btn, 32);
+
+        buildSliders(10);
+
+        Button flatBtn = findViewById(R.id.flatBtn);
+        flatBtn.setOnClickListener(v -> {
+            AudioEngine e = AudioEngine.get();
+            if (e.equalizer != null) for (int i = 0; i < e.equalizer.getNumberOfBands(); i++) e.setEqBand(i, (short) 0);
+            buildSliders(bandCount);
+            setStatus("Equalizer direset rata.");
+        });
+        Button backBtn = findViewById(R.id.backBtn);
+        backBtn.setOnClickListener(v -> finish());
+    }
+
+    private void setCountBtn(int id, int count) {
+        Button b = findViewById(id);
+        b.setOnClickListener(v -> {
+            bandCount = count;
+            buildSliders(count);
+            setStatus("Equalizer " + count + " band dipilih. Ada " + count + " slider yang bisa diatur.");
+        });
+    }
+
+    private void buildSliders(int count) {
+        box.removeAllViews();
+        AudioEngine eng = AudioEngine.get();
+        short realBands = eng.equalizer != null ? eng.equalizer.getNumberOfBands() : 5;
+        for (int i = 0; i < count; i++) {
+            final int slider = i;
+            // Slider virtual dipetakan ke band asli terdekat, supaya suaranya benar-benar berubah.
+            final int realBand = (int) ((long) i * realBands / count);
             TextView label = new TextView(this);
-            label.setText("Band " + (i + 1));
+            label.setText("Band " + (i + 1) + " dari " + count);
             box.addView(label);
             SeekBar bar = new SeekBar(this);
             bar.setMax(3000); bar.setProgress(1500);
-            bar.setContentDescription("Slider equalizer band " + (i + 1));
+            bar.setContentDescription("Slider equalizer band " + (i + 1) + " dari " + count);
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 public void onProgressChanged(SeekBar s, int p, boolean f) {
                     short level = (short) (p - 1500);
-                    eng.setEqBand(band, level);
-                    setStatus("Equalizer band " + (band + 1) + ": " + level + ". Suara langsung berubah.");
+                    eng.setEqBand(realBand, level);
+                    setStatus("Equalizer band " + (slider + 1) + " dari " + bandCount + ": " + level + ". Suara langsung berubah.");
                 }
                 public void onStartTrackingTouch(SeekBar s) {}
                 public void onStopTrackingTouch(SeekBar s) {}
             });
             box.addView(bar);
         }
-
-        Button flatBtn = findViewById(R.id.flatBtn);
-        flatBtn.setOnClickListener(v -> { for (int i = 0; i < bands; i++) eng.setEqBand(i, (short) 0); setStatus("Equalizer direset rata."); });
-        Button backBtn = findViewById(R.id.backBtn);
-        backBtn.setOnClickListener(v -> finish());
     }
 
     private void setStatus(String text) {
