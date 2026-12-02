@@ -108,17 +108,78 @@ public class PhotoEditActivity extends Activity {
             else applyColorMatrix(new float[]{0.3f,0.59f,0.11f,0,0, 0.3f,0.59f,0.11f,0,0, 0.3f,0.59f,0.11f,0,0, 0,0,0,1,0});
             setStatus("AI lokal menyarankan filter " + saran + " dan langsung diterapkan.");
         });
+        // Ukuran foto: 16:9, 9:16, 1:1
+        addButton(R.id.ratio169Btn, "Ukuran 16 banding 9", () -> { aspectW = 16; aspectH = 9; applyAspect(); setStatus("Ukuran foto 16 banding 9."); });
+        addButton(R.id.ratio916Btn, "Ukuran 9 banding 16", () -> { aspectW = 9; aspectH = 16; applyAspect(); setStatus("Ukuran foto 9 banding 16."); });
+        addButton(R.id.ratio11Btn, "Ukuran 1 banding 1", () -> { aspectW = 1; aspectH = 1; applyAspect(); setStatus("Ukuran foto 1 banding 1."); });
+        // Resolusi ekspor: 600 sampai 6000 pixel
+        addButton(R.id.size600Btn, "600 pixel", () -> { exportSize = 600; setStatus("Resolusi ekspor 600 pixel."); });
+        addButton(R.id.size1080Btn, "1080 pixel", () -> { exportSize = 1080; setStatus("Resolusi ekspor 1080 pixel."); });
+        addButton(R.id.size1920Btn, "1920 pixel", () -> { exportSize = 1920; setStatus("Resolusi ekspor 1920 pixel."); });
+        addButton(R.id.size3000Btn, "3000 pixel", () -> { exportSize = 3000; setStatus("Resolusi ekspor 3000 pixel."); });
+        addButton(R.id.size6000Btn, "6000 pixel", () -> { exportSize = 6000; setStatus("Resolusi ekspor 6000 pixel."); });
+        // Format gambar lengkap: JPG, PNG, WEBP
+        addButton(R.id.fmtJpgBtn, "Format JPG", () -> { exportFormat = "JPG"; setStatus("Format ekspor JPG."); });
+        addButton(R.id.fmtPngBtn, "Format PNG", () -> { exportFormat = "PNG"; setStatus("Format ekspor PNG, tanpa kompresi, kualitas penuh."); });
+        addButton(R.id.fmtWebpBtn, "Format WEBP", () -> { exportFormat = "WEBP"; setStatus("Format ekspor WEBP."); });
+        // Filter tambahan
+        addButton(R.id.vividBtn, "Filter Vivid", () -> { applyColorMatrix(new float[]{1.2f,0,0,0,0, 0,1.2f,0,0,0, 0,0,1.2f,0,0, 0,0,0,1,0}); setStatus("Filter vivid diterapkan. Warna lebih hidup."); });
+        addButton(R.id.warmBtn, "Filter Hangat", () -> { applyColorMatrix(new float[]{1.2f,0,0,0,0, 0,1.0f,0,0,0, 0,0,0.8f,0,0, 0,0,0,1,0}); setStatus("Filter hangat diterapkan."); });
+        addButton(R.id.coolBtn, "Filter Dingin", () -> { applyColorMatrix(new float[]{0.8f,0,0,0,0, 0,1.0f,0,0,0, 0,0,1.2f,0,0, 0,0,0,1,0}); setStatus("Filter dingin diterapkan."); });
+        addButton(R.id.vintageBtn, "Filter Vintage", () -> { applyColorMatrix(new float[]{0.9f,0.5f,0.1f,0,0, 0.3f,0.8f,0.1f,0,0, 0.2f,0.3f,0.5f,0,0, 0,0,0,1,0}); setStatus("Filter vintage diterapkan."); });
+        // Stiker
+        addButton(R.id.stickerStarBtn, "Stiker Bintang", () -> { drawSticker("⭐"); setStatus("Stiker bintang ditempel di foto."); });
+        addButton(R.id.stickerHeartBtn, "Stiker Hati", () -> { drawSticker("❤️"); setStatus("Stiker hati ditempel di foto."); });
+        addButton(R.id.stickerSmileBtn, "Stiker Senyum", () -> { drawSticker("😀"); setStatus("Stiker senyum ditempel di foto."); });
+        addButton(R.id.stickerFireBtn, "Stiker Api", () -> { drawSticker("🔥"); setStatus("Stiker api ditempel di foto."); });
         addButton(R.id.exportBtn, "Ekspor Foto", () -> {
             try {
-                String out = getExternalFilesDir(null) + "/foto_hasil.jpg";
+                Bitmap scaled = scaleToSize(bitmap);
+                String ext = exportFormat.equals("PNG") ? "png" : exportFormat.equals("WEBP") ? "webp" : "jpg";
+                String baseName = "foto";
+                try {
+                    String last = getIntent().getData().getLastPathSegment();
+                    if (last != null) { baseName = last; int dot = baseName.lastIndexOf('.'); if (dot > 0) baseName = baseName.substring(0, dot); }
+                } catch (Exception ignored) {}
+                String out = getExternalFilesDir(null) + "/" + baseName + "_edit_" + exportSize + "px." + ext;
                 FileOutputStream fos = new FileOutputStream(out);
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, fos);
+                Bitmap.CompressFormat fmt = exportFormat.equals("PNG") ? Bitmap.CompressFormat.PNG : exportFormat.equals("WEBP") ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.JPEG;
+                scaled.compress(fmt, 100, fos);
                 fos.close();
                 AppSound.playDone(this);
                 NotificationHelper.showDone(this, "Foto selesai diekspor.");
-                setStatus("Foto selesai diekspor dan tersimpan sebagai foto hasil.");
+                setStatus("Foto selesai diekspor ukuran " + exportSize + " pixel, format " + exportFormat + ", kualitas 100 persen, tersimpan sebagai foto hasil.");
             } catch (Exception e) { setStatus("Ekspor foto gagal: " + e.getMessage()); }
         });
+    }
+
+    private void applyAspect() {
+        if (bitmap == null) return;
+        int w = bitmap.getWidth(), h = bitmap.getHeight();
+        float target = aspectW / aspectH;
+        float current = (float) w / h;
+        if (current > target) { int nw = (int) (h * target); bitmap = Bitmap.createBitmap(bitmap, (w - nw) / 2, 0, nw, h); }
+        else { int nh = (int) (w / target); bitmap = Bitmap.createBitmap(bitmap, 0, (h - nh) / 2, w, nh); }
+        photoView.setImageBitmap(bitmap);
+    }
+
+    private Bitmap scaleToSize(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        float scale = (float) exportSize / Math.max(w, h);
+        if (scale >= 1.0f && exportSize >= Math.max(w, h)) return b;
+        int nw = Math.round(w * scale), nh = Math.round(h * scale);
+        return Bitmap.createScaledBitmap(b, nw, nh, true);
+    }
+
+    private void drawSticker(String sticker) {
+        if (bitmap == null) return;
+        Bitmap out = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas c = new Canvas(out);
+        Paint p2 = new Paint();
+        p2.setTextSize(200);
+        c.drawText(sticker, 60, 260, p2);
+        bitmap = out;
+        photoView.setImageBitmap(bitmap);
     }
 
     private void applyColorMatrix(float[] m) {
