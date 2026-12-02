@@ -22,6 +22,7 @@ public class AudioEditActivity extends Activity {
         openBtn(R.id.masterMenuBtn, MasteringActivity.class);
         openBtn(R.id.effectsMenuBtn, EffectsActivity.class);
         openBtn(R.id.mixMenuBtn, MixActivity.class);
+        openBtn(R.id.spatialMenuBtn, SpatialActivity.class);
         Button playBtn = findViewById(R.id.playBtn);
         playBtn.setOnClickListener(v -> {
             AudioEngine eng = AudioEngine.get();
