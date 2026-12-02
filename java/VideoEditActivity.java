@@ -88,6 +88,8 @@ public class VideoEditActivity extends Activity {
         addButton(R.id.stickerListBtn, "Pilih Stiker Video (200)", () -> startActivityForResult(new Intent(this, StickerActivity.class), 2));
         addButton(R.id.filterListBtn, "Pilih Filter Video", () -> startActivityForResult(new Intent(this, FilterActivity.class), 3));
         addButton(R.id.writeTextBtn, "Tulis Teks di Video", () -> startActivityForResult(new Intent(this, TextActivity.class), 4));
+        addButton(R.id.slideshowBtn, "Buat Video dari Foto", () -> startActivity(new Intent(this, SlideshowActivity.class)));
+        addButton(R.id.mergeBtn, "Gabung Video", () -> startActivity(new Intent(this, MergeActivity.class)));
         addButton(R.id.exportBtn, "Ekspor Video", () -> {
             AppSound.playDone(this);
             NotificationHelper.showDone(this, "Video selesai diekspor.");
