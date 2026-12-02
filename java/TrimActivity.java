@@ -78,6 +78,64 @@ public class TrimActivity extends Activity {
         return AudioEngine.get().exportWav(this, "_mastering_16bit_44100kHz");
     }
 
+    private String exportName(String suffix, String ext) {
+        return AudioEngine.get().exportName(suffix, ext);
+    }
+
+    /** Balik audio sungguhan: decode ke PCM, balik urutan sampel, tulis WAV. */
+    private boolean exportReversed() {
+        try {
+            MediaExtractor ex = new MediaExtractor();
+            ex.setDataSource(this, AudioEngine.get().uri, null);
+            int track = -1;
+            MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                if (f.getString(MediaFormat.KEY_MIME).startsWith("audio/")) { track = i; fmt = f; break; }
+            }
+            if (track < 0) return false;
+            ex.selectTrack(track);
+            MediaCodec dec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME));
+            dec.configure(fmt, null, null, 0);
+            dec.start();
+            java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
+            boolean done = false;
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            while (!done) {
+                int inIdx = dec.dequeueInputBuffer(10000);
+                if (inIdx >= 0) {
+                    java.nio.ByteBuffer buf = dec.getInputBuffer(inIdx);
+                    int n = ex.readSampleData(buf, 0);
+                    if (n < 0) dec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                    else { dec.queueInputBuffer(inIdx, 0, n, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                int outIdx = dec.dequeueOutputBuffer(info, 10000);
+                if (outIdx >= 0) {
+                    java.nio.ByteBuffer buf = dec.getOutputBuffer(outIdx);
+                    byte[] chunk = new byte[info.size];
+                    buf.get(chunk);
+                    pcm.write(chunk);
+                    dec.releaseOutputBuffer(outIdx, false);
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) done = true;
+                }
+            }
+            dec.stop(); dec.release(); ex.release();
+            int channels = fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT) ? fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 2;
+            int sampleRate = fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE) ? fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 44100;
+            byte[] data = pcm.toByteArray();
+            int frame = channels * 2;
+            for (int a = 0, b = data.length - frame; a < b; a += frame, b -= frame) {
+                for (int k = 0; k < frame; k++) { byte tmp = data[a + k]; data[a + k] = data[b + k]; data[b + k] = tmp; }
+            }
+            String out = getExternalFilesDir(null) + "/" + exportName("_reverse", "wav");
+            FileOutputStream fos = new FileOutputStream(out);
+            AudioEngine.writeWavHeader(fos, data.length, sampleRate, channels);
+            fos.write(data);
+            fos.close();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
     private boolean trimAudio(int start, int end) {
         try {
             MediaExtractor ex = new MediaExtractor();
