@@ -43,6 +43,7 @@ public class AudioEditActivity extends Activity {
         openBtn(R.id.stereoMenuBtn, StereoActivity.class);
         openBtn(R.id.reverbMenuBtn, ReverbActivity.class);
         openBtn(R.id.vocalMenuBtn, VocalActivity.class);
+        openBtn(R.id.exportFormatMenuBtn, ExportActivity.class);
         Button playBtn = findViewById(R.id.playBtn);
         playBtn.setOnClickListener(v -> {
             AudioEngine eng = AudioEngine.get();
