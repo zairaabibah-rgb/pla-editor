@@ -14,5 +14,11 @@
         <activity android:name=".VideoEditActivity" android:exported="false" />
         <activity android:name=".AudioEditActivity" android:exported="false" />
         <activity android:name=".PhotoEditActivity" android:exported="false" />
+        <activity android:name=".TrimActivity" android:exported="false" />
+        <activity android:name=".EqualizerActivity" android:exported="false" />
+        <activity android:name=".CrossoverActivity" android:exported="false" />
+        <activity android:name=".MasteringActivity" android:exported="false" />
+        <activity android:name=".EffectsActivity" android:exported="false" />
+        <activity android:name=".VideoTrimActivity" android:exported="false" />
     </application>
 </manifest>
