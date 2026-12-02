@@ -1,6 +1,7 @@
 package com.pla.editor;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -34,7 +35,14 @@ public class PhotoEditActivity extends Activity {
         statusText = findViewById(R.id.statusText);
         photoView = findViewById(R.id.photoView);
         Uri fileUri = getIntent().getData();
-        try {
+        Button pickBtn = findViewById(R.id.pickBtn);
+        pickBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("image/*");
+            startActivityForResult(intent, 1);
+        });
+        if (fileUri == null) { setStatus("Menu edit foto. Ketuk Pilih Berkas Foto dulu, baru mengedit."); }
+        else try {
             InputStream in = getContentResolver().openInputStream(fileUri);
             bitmap = BitmapFactory.decodeStream(in);
             original = bitmap.copy(Bitmap.Config.ARGB_8888, true);
@@ -185,6 +193,20 @@ public class PhotoEditActivity extends Activity {
         c.drawText(sticker, 60, 260, p2);
         bitmap = out;
         photoView.setImageBitmap(bitmap);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && data != null) {
+            try {
+                InputStream in = getContentResolver().openInputStream(data.getData());
+                bitmap = BitmapFactory.decodeStream(in);
+                original = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+                photoView.setImageBitmap(bitmap);
+                setStatus("Foto dipilih. Sekarang bisa diedit.");
+            } catch (Exception e) { setStatus("Foto tidak bisa dibuka: " + e.getMessage()); }
+        }
     }
 
     private void applyColorMatrix(float[] m) {
