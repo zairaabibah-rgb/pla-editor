@@ -68,7 +68,6 @@ public class AudioEngine {
     public void pause() { try { if (player != null) player.pause(); } catch (Exception ignored) {} }
     public boolean isPlaying() { try { return player != null && player.isPlaying(); } catch (Exception e) { return false; } }
     public void setVolume(float v) { try { if (player != null) player.setVolume(v, v); } catch (Exception ignored) {} }
-}
 
     /** Volume tiap channel: kiri dan kanan diatur sendiri-sendiri. Berlaku di equalizer, crossover, dan mastering. */
     public void setChannelVolume(float left, float right) {
@@ -106,3 +105,4 @@ public class AudioEngine {
         };
         panHandler.post(step);
     }
+}
