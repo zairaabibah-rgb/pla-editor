@@ -23,5 +23,7 @@
         <activity android:name=".MixActivity" android:exported="false" />
         <activity android:name=".SpatialActivity" android:exported="false" />
         <activity android:name=".PresetActivity" android:exported="false" />
+        <activity android:name=".StereoActivity" android:exported="false" />
+        <activity android:name=".ReverbActivity" android:exported="false" />
     </application>
 </manifest>
