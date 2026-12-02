@@ -28,6 +28,9 @@
     <Button android:id="@+id/stickerHeartBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Hati Video" />
     <Button android:id="@+id/filterVividBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Vivid Video" />
     <Button android:id="@+id/filterWarmBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Hangat Video" />
+    <Button android:id="@+id/stickerListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Stiker Video (200)" />
+    <Button android:id="@+id/filterListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Filter Video" />
+    <Button android:id="@+id/writeTextBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tulis Teks di Video" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Video" />
 </LinearLayout>
 </ScrollView>
