@@ -5,6 +5,8 @@
     android:orientation="vertical" android:padding="16dp">
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit Video" android:textSize="20sp" />
     <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <VideoView android:id="@+id/videoView" android:layout_width="match_parent" android:layout_height="300dp" android:contentDescription="Video yang sedang diedit" />
+    <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Video" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mulai potong (detik)" />
     <SeekBar android:id="@+id/startBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Akhir potong (detik)" />
