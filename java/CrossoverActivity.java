@@ -38,6 +38,7 @@ public class CrossoverActivity extends Activity {
         addLane(R.id.checkLow, R.id.crossLowBar, R.id.freqLowBar, "Low", 1, 80, 180);
         addLane(R.id.checkMid, R.id.crossMidBar, R.id.freqMidBar, "Mid", 2, 180, 2000);
         addLane(R.id.checkHigh, R.id.crossHighBar, R.id.freqHighBar, "High", 3, 2000, 20000);
+        addChannelSliders();
         applyMode();
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
@@ -98,6 +99,23 @@ public class CrossoverActivity extends Activity {
                 int hz = p + freqMin;
                 setStatus("Crossover " + name + " frekuensi: " + hz + " Hz.");
             }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+    }
+
+    private void addChannelSliders() {
+        SeekBar left = findViewById(R.id.leftBar);
+        SeekBar right = findViewById(R.id.rightBar);
+        if (left == null || right == null) return;
+        AudioEngine e = AudioEngine.get();
+        left.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(p / 100f, e.rightVol); setStatus("Volume channel kiri: " + p + " persen."); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        right.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(e.leftVol, p / 100f); setStatus("Volume channel kanan: " + p + " persen."); }
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}
         });
