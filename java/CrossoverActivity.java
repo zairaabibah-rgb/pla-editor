@@ -40,6 +40,11 @@ public class CrossoverActivity extends Activity {
         addLane(R.id.checkHigh, R.id.crossHighBar, R.id.freqHighBar, "High", 3, 2000, 20000);
         addChannelSliders();
         applyMode();
+        Button exportBtn = findViewById(R.id.exportBtn);
+        exportBtn.setOnClickListener(v -> {
+            boolean ok = AudioEngine.get().exportWav(this, "_crossover_16bit_44100kHz");
+            setStatus(ok ? "Audio diekspor WAV, judul asli ditambah _crossover_16bit_44100kHz." : "Ekspor gagal, coba lagi.");
+        });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
@@ -83,8 +88,12 @@ public class CrossoverActivity extends Activity {
             setStatus(checked ? name + " diaktifkan. Sekarang bisa diedit volume dan frekuensinya." : name + " dimatikan.");
         });
         SeekBar vol = findViewById(volId);
+        int savedVol = getSharedPreferences("pla_cross", MODE_PRIVATE).getInt("vol_" + band, 50);
+        vol.setProgress(savedVol);
+        AudioEngine.get().setEqBand(band, (short) ((savedVol - 50) * 30));
         vol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
+                getSharedPreferences("pla_cross", MODE_PRIVATE).edit().putInt("vol_" + band, p).apply();
                 AudioEngine.get().setEqBand(band, (short) ((p - 50) * 30));
                 setStatus("Crossover " + mode + "-Way, jalur " + name + " volume: " + p + " persen. Suara langsung berubah.");
             }
