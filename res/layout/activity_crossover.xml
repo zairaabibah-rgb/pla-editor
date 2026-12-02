@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Crossover" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Audio" />
+    <Button android:id="@+id/cross1Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Crossover 1-Way" />
+    <Button android:id="@+id/cross2Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Crossover 2-Way" />
+    <Button android:id="@+id/cross3Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Crossover 3-Way" />
+    <Button android:id="@+id/cross4Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Crossover 4-Way" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Crossover Sub" />
+    <SeekBar android:id="@+id/crossSubBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Crossover Low" />
+    <SeekBar android:id="@+id/crossLowBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Crossover Mid" />
+    <SeekBar android:id="@+id/crossMidBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Crossover High" />
+    <SeekBar android:id="@+id/crossHighBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
+</LinearLayout>
+</ScrollView>
