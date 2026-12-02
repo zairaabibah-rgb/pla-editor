@@ -6,6 +6,9 @@
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit Video" android:textSize="20sp" />
     <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
     <VideoView android:id="@+id/videoView" android:layout_width="match_parent" android:layout_height="300dp" android:contentDescription="Video yang sedang diedit" />
+    <TextView android:id="@+id/overlayText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PLA Editor" android:visibility="gone" android:textSize="24sp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume video" />
+    <SeekBar android:id="@+id/volumeBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
     <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Video" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mulai potong (detik)" />
     <SeekBar android:id="@+id/startBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" />
@@ -16,8 +19,7 @@
     <Button android:id="@+id/flipBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Balik Video" />
     <Button android:id="@+id/speedBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cepat 2x" />
     <Button android:id="@+id/slowBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lambat 0.5x" />
-    <Button android:id="@+id/volumeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Volume Naik" />
-    <Button android:id="@+id/filterBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Hitam Putih" />
+    <Button android:id="@+id/darkBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Layar Gelap / Terang" />
     <Button android:id="@+id/textBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tambah Teks" />
     <Button android:id="@+id/extractBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ambil Audio" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Video" />
