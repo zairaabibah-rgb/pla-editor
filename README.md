@@ -17,7 +17,8 @@ pla-editor/
   docs/        panduan aksesibilitas dan fitur
   .github/     workflow GitHub Actions
   AndroidManifest.xml
-  build.gradle
+  settings.gradle
+  app/build.gradle
   README.md
 ```
 
@@ -29,3 +30,8 @@ dan status selalu dibacakan.
 
 ## Cara bangun
 Buka di Android Studio, lalu Run. Bisa jalan di Android 32-bit dan 64-bit.
+
+## Cara dapat APK (otomatis)
+Setiap push ke branch main, GitHub Actions otomatis membangun APK.
+Buka tab Actions di repo, pilih run "Build APK" yang berhasil,
+lalu download artifact `pla-editor-apk` berisi file `app-debug.apk`.
