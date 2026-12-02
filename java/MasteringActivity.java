@@ -40,6 +40,8 @@ public class MasteringActivity extends Activity {
         addSlider(R.id.midBar, "Mid", 0, 100, 50, v -> eng.setEqBand(2, (short) ((v - 50) * 30)));
         addSlider(R.id.trebleBar, "Treble", 0, 100, 50, v -> eng.setEqBand(4, (short) ((v - 50) * 30)));
 
+        Button presetBtn = findViewById(R.id.presetBtn);
+        presetBtn.setOnClickListener(v -> startActivity(new android.content.Intent(this, PresetActivity.class)));
         Button dspBtn = findViewById(R.id.dspBtn);
         dspBtn.setOnClickListener(v -> {
             eng.setLoudness(0);
