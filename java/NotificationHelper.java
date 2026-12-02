@@ -33,6 +33,19 @@ public class NotificationHelper {
         if (manager != null) manager.notify(ID_PROCESSING, builder.build());
     }
 
+    /** Notifikasi progres unduh/proses, seperti alat download pada umumnya: ada persen dan MB-nya. */
+    public static void showProgress(Context context, String title, String text, int progress, int max) {
+        createChannel(context);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setProgress(max, progress, false)
+                .setOngoing(true);
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.notify(ID_PROCESSING, builder.build());
+    }
+
     public static void showDone(Context context, String text) {
         createChannel(context);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
