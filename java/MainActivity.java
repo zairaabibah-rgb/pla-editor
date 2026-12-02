@@ -17,6 +17,8 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         statusText = findViewById(R.id.statusText);
         setStatus("Siap. Pilih video, audio, atau foto.");
+        AppSound.playOpen(this);
+        NotificationHelper.createChannel(this);
 
         Button videoBtn = findViewById(R.id.videoBtn);
         videoBtn.setOnClickListener(v -> pickFile("video/*"));
