@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="PLA Editor Video Audio Foto" android:textSize="20sp" />
+    <Button android:id="@+id/videoBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buka Video" />
+    <Button android:id="@+id/audioBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buka Audio" />
+    <Button android:id="@+id/photoBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buka Foto" />
+    <Button android:id="@+id/aiBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Perbaiki dengan AI Lokal" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+</LinearLayout>
