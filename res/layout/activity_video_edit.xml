@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit Video" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mulai potong (detik)" />
+    <SeekBar android:id="@+id/startBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Akhir potong (detik)" />
+    <SeekBar android:id="@+id/endBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" android:progress="10" />
+    <Button android:id="@+id/trimBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Potong Video" />
+    <Button android:id="@+id/rotateBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Video" />
+    <Button android:id="@+id/flipBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Balik Video" />
+    <Button android:id="@+id/speedBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cepat 2x" />
+    <Button android:id="@+id/slowBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lambat 0.5x" />
+    <Button android:id="@+id/volumeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Volume Naik" />
+    <Button android:id="@+id/filterBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Hitam Putih" />
+    <Button android:id="@+id/textBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tambah Teks" />
+    <Button android:id="@+id/extractBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ambil Audio" />
+    <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Video" />
+</LinearLayout>
+</ScrollView>
