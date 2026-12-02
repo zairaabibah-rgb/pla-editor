@@ -243,7 +243,7 @@ public class AudioEngine {
             }
             MediaFormat ef = MediaFormat.createAudioFormat(mime, pcm.sampleRate, pcm.channels);
             if (!format.equals("FLAC")) ef.setInteger(MediaFormat.KEY_BIT_RATE, bitrateKbps * 1000);
-            if (format.equals("M4A")) ef.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+            if (format.equals("M4A")) ef.setInteger(MediaFormat.KEY_AAC_PROFILE, android.media.MediaCodecInfo.CodecProfileLevel.AACObjectLC);
             encCodec.configure(ef, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
             encCodec.start();
             android.media.MediaMuxer muxer = null;
