@@ -19,6 +19,8 @@
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ukuran foto" android:textSize="18sp" />
     <Button android:id="@+id/ratio169Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="16 banding 9" />
     <Button android:id="@+id/ratio916Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="9 banding 16" />
+    <Button android:id="@+id/ratio45Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="4 banding 5" />
+    <Button android:id="@+id/ratio219Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="21 banding 9" />
     <Button android:id="@+id/ratio11Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1 banding 1" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Resolusi ekspor (600 sampai 6000 pixel)" android:textSize="18sp" />
     <Button android:id="@+id/size600Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="600 pixel" />
