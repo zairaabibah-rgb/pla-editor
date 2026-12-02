@@ -74,6 +74,11 @@ public class MasteringActivity extends Activity {
         });
         Button normBtn = findViewById(R.id.normBtn);
         normBtn.setOnClickListener(v -> { eng.setLoudness(0); setStatus("Normalisasi diterapkan. Suara diratakan ke -14 LUFS, standar streaming."); });
+        Button exportBtn = findViewById(R.id.exportBtn);
+        exportBtn.setOnClickListener(v -> {
+            boolean ok = AudioEngine.get().exportWav(this, "_mastering_16bit_44100kHz");
+            setStatus(ok ? "Audio diekspor WAV, judul asli ditambah _mastering_16bit_44100kHz." : "Ekspor gagal, coba lagi.");
+        });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
@@ -92,10 +97,14 @@ public class MasteringActivity extends Activity {
 
     private void addSlider(int id, String name, int min, int max, int def, java.util.function.IntConsumer fn) {
         SeekBar bar = findViewById(id);
-        bar.setMax(max - min); bar.setProgress(def - min);
+        bar.setMax(max - min);
+        int saved = getSharedPreferences("pla_master", MODE_PRIVATE).getInt(name, def);
+        bar.setProgress(saved - min);
+        fn.accept(saved);
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
                 int v = p + min;
+                getSharedPreferences("pla_master", MODE_PRIVATE).edit().putInt(name, v).apply();
                 fn.accept(v);
                 setStatus(name + ": " + v + ". Suara langsung berubah.");
             }
