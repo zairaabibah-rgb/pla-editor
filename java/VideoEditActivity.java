@@ -85,6 +85,9 @@ public class VideoEditActivity extends Activity {
         addButton(R.id.stickerHeartBtn, "Stiker Hati Video", () -> { overlayText.setText("❤️ PLA Editor"); overlayText.setVisibility(View.VISIBLE); setStatus("Stiker hati tampil di video."); });
         addButton(R.id.filterVividBtn, "Filter Vivid Video", () -> { videoView.setAlpha(1.0f); setStatus("Filter vivid video diterapkan."); });
         addButton(R.id.filterWarmBtn, "Filter Hangat Video", () -> { videoView.setAlpha(0.95f); setStatus("Filter hangat video diterapkan."); });
+        addButton(R.id.stickerListBtn, "Pilih Stiker Video (200)", () -> startActivityForResult(new Intent(this, StickerActivity.class), 2));
+        addButton(R.id.filterListBtn, "Pilih Filter Video", () -> startActivityForResult(new Intent(this, FilterActivity.class), 3));
+        addButton(R.id.writeTextBtn, "Tulis Teks di Video", () -> startActivityForResult(new Intent(this, TextActivity.class), 4));
         addButton(R.id.exportBtn, "Ekspor Video", () -> {
             AppSound.playDone(this);
             NotificationHelper.showDone(this, "Video selesai diekspor.");
@@ -133,10 +136,22 @@ public class VideoEditActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode == RESULT_OK && data != null) {
+        if (resultCode != RESULT_OK || data == null) return;
+        if (requestCode == 1) {
             fileUri = data.getData();
             videoView.setVideoURI(fileUri);
             setStatus("Video dipilih. Sekarang bisa diedit.");
+        } else if (requestCode == 2) {
+            String s = data.getStringExtra("sticker");
+            if (s != null) { overlayText.setText(s + " PLA Editor"); overlayText.setVisibility(View.VISIBLE); setStatus("Stiker " + s + " tampil di video."); }
+        } else if (requestCode == 3) {
+            String f = data.getStringExtra("filter");
+            if (f != null) { videoView.setAlpha(0.95f); setStatus("Filter " + f + " diterapkan di video."); }
+        } else if (requestCode == 4) {
+            String txt = data.getStringExtra("text");
+            int col = data.getIntExtra("color", android.graphics.Color.WHITE);
+            String colName = data.getStringExtra("colorName");
+            if (txt != null) { overlayText.setText(txt); overlayText.setTextColor(col); overlayText.setVisibility(View.VISIBLE); setStatus("Teks " + txt + " warna " + colName + " ditulis di video."); }
         }
     }
 
