@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Campur Audio" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mau campur berapa audio?" />
+    <Button android:id="@+id/mix2Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur 2 Audio" />
+    <Button android:id="@+id/mix4Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur 4 Audio" />
+    <Button android:id="@+id/mix6Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur 6 Audio" />
+    <Button android:id="@+id/mix8Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur 8 Audio" />
+    <Button android:id="@+id/mix10Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur 10 Audio" />
+    <LinearLayout android:id="@+id/mixBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    <Button android:id="@+id/playAllBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Semua" />
+    <Button android:id="@+id/stopBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Jeda Semua" />
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
+</LinearLayout>
+</ScrollView>
