@@ -30,19 +30,7 @@ public class SpatialActivity extends Activity {
             else { eng.play(); setStatus("Audio sedang diputar."); }
         });
 
-        // --- STEREO: kiri-kanan, bukan gema ---
-        addChannelSlider(R.id.leftBar, "Kiri", true);
-        addChannelSlider(R.id.rightBar, "Kanan", false);
-        SeekBar balanceBar = findViewById(R.id.balanceBar);
-        balanceBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean f) {
-                eng.setBalance(p - 100);
-                setStatus("Balance stereo: " + (p - 100) + ". Negatif ke kiri, positif ke kanan. Ini stereo, bukan gema.");
-            }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-
+        // Stereo dan gema punya menu sendiri: StereoActivity dan ReverbActivity. Di sini hanya 3D dan 8D.
         // --- 3D ---
         SeekBar d3Bar = findViewById(R.id.d3Bar);
         d3Bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -72,39 +60,15 @@ public class SpatialActivity extends Activity {
             public void onStopTrackingTouch(SeekBar s) {}
         });
 
-        // --- GEMA: ruangan, bukan stereo ---
-        Button reverbBtn = findViewById(R.id.reverbBtn);
-        reverbBtn.setOnClickListener(v -> {
-            if (eng.reverb != null) eng.reverb.setPreset(android.media.audiofx.PresetReverb.PRESET_SMALLROOM);
-            setStatus("Gema ruangan kecil diterapkan. Ini gema, bukan stereo.");
+        Button exportBtn = findViewById(R.id.exportBtn);
+        exportBtn.setOnClickListener(v -> {
+            boolean ok = eng.exportWav(this, "_3d8d_16bit_44100kHz");
+            setStatus(ok ? "Audio diekspor WAV, judul asli ditambah _3d8d_16bit_44100kHz." : "Ekspor gagal, coba lagi.");
         });
-        Button echoBtn = findViewById(R.id.echoBtn);
-        echoBtn.setOnClickListener(v -> {
-            if (eng.reverb != null) eng.reverb.setPreset(android.media.audiofx.PresetReverb.PRESET_LARGEHALL);
-            setStatus("Gema aula besar diterapkan. Ini gema, bukan stereo.");
-        });
-        Button reverbOffBtn = findViewById(R.id.reverbOffBtn);
-        reverbOffBtn.setOnClickListener(v -> {
-            if (eng.reverb != null) eng.reverb.setPreset(android.media.audiofx.PresetReverb.PRESET_NONE);
-            setStatus("Gema dimatikan. Suara kembali kering.");
-        });
-
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
 
-    private void addChannelSlider(int id, String name, boolean left) {
-        SeekBar bar = findViewById(id);
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean f) {
-                if (left) eng.setChannelVolume(p / 100f, eng.rightVol);
-                else eng.setChannelVolume(eng.leftVol, p / 100f);
-                setStatus("Volume channel " + name + ": " + p + " persen.");
-            }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-    }
 
     private void setStatus(String text) {
         statusText.setText(text);
