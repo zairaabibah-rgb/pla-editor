@@ -25,7 +25,13 @@
     <SeekBar android:id="@+id/midBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Treble" />
     <SeekBar android:id="@+id/trebleBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <Button android:id="@+id/dspBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siapkan Kualitas DSP (-14 LUFS)" />
     <Button android:id="@+id/normBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Normalisasi -14 LUFS" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kontrol per channel — kiri dan kanan (stereo, bukan gema)" android:textSize="18sp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume channel kiri" />
+    <SeekBar android:id="@+id/leftBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume channel kanan" />
+    <SeekBar android:id="@+id/rightBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
 </LinearLayout>
 </ScrollView>
