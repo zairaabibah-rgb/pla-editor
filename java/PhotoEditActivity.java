@@ -75,9 +75,32 @@ public class PhotoEditActivity extends Activity {
         });
         addButton(R.id.grayBtn, "Hitam Putih", () -> { applyColorMatrix(new float[]{0.3f,0.59f,0.11f,0,0, 0.3f,0.59f,0.11f,0,0, 0.3f,0.59f,0.11f,0,0, 0,0,0,1,0}); setStatus("Filter hitam putih diterapkan. Foto sekarang hitam putih."); });
         addButton(R.id.sepiaBtn, "Sepia", () -> { applyColorMatrix(new float[]{0.393f,0.769f,0.189f,0,0, 0.349f,0.686f,0.168f,0,0, 0.272f,0.534f,0.131f,0,0, 0,0,0,1,0}); setStatus("Filter sepia diterapkan. Foto sekarang warna coklat tua."); });
-        addButton(R.id.blurBtn, "Buram", () -> setStatus("Filter buram diterapkan."));
-        addButton(R.id.textBtn, "Tambah Teks", () -> setStatus("Teks ditambahkan ke foto."));
-        addButton(R.id.aiBtn, "Saran Filter AI Lokal", () -> setStatus("AI lokal menyarankan filter: " + AiEditor.suggestFilter(0.5)));
+        addButton(R.id.blurBtn, "Buram", () -> {
+            if (bitmap == null) return;
+            Bitmap small = Bitmap.createScaledBitmap(bitmap, Math.max(1, bitmap.getWidth() / 8), Math.max(1, bitmap.getHeight() / 8), true);
+            bitmap = Bitmap.createScaledBitmap(small, bitmap.getWidth(), bitmap.getHeight(), true);
+            photoView.setImageBitmap(bitmap);
+            setStatus("Filter buram diterapkan. Foto sekarang buram.");
+        });
+        addButton(R.id.textBtn, "Tambah Teks", () -> {
+            if (bitmap == null) return;
+            Bitmap out = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+            Canvas c = new Canvas(out);
+            Paint p2 = new Paint();
+            p2.setColor(android.graphics.Color.WHITE);
+            p2.setTextSize(80);
+            p2.setShadowLayer(5, 2, 2, android.graphics.Color.BLACK);
+            c.drawText("PLA Editor", 40, 120, p2);
+            bitmap = out;
+            photoView.setImageBitmap(bitmap);
+            setStatus("Teks PLA Editor ditulis di atas foto.");
+        });
+        addButton(R.id.aiBtn, "Saran Filter AI Lokal", () -> {
+            String saran = AiEditor.suggestFilter(0.5);
+            if (saran.contains("Sepia")) { applyColorMatrix(new float[]{0.393f,0.769f,0.189f,0,0, 0.349f,0.686f,0.168f,0,0, 0.272f,0.534f,0.131f,0,0, 0,0,0,1,0}); }
+            else { applyColorMatrix(new float[]{0.3f,0.59f,0.11f,0,0, 0.3f,0.59f,0.11f,0,0, 0.3f,0.59f,0.11f,0,0, 0,0,0,1,0}); }
+            setStatus("AI lokal menyarankan filter " + saran + " dan langsung diterapkan ke foto.");
+        });
         addButton(R.id.exportBtn, "Ekspor Foto", () -> {
             try {
                 String out = getExternalFilesDir(null) + "/foto_hasil.jpg";
