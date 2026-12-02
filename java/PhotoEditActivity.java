@@ -212,18 +212,80 @@ public class PhotoEditActivity extends Activity {
         photoView.setImageBitmap(bitmap);
     }
 
+    /** Ganti baju sungguhan dengan AI lokal (ML Kit Selfie Segmentation, di HP, tanpa kunci API).
+     * AI memisahkan badan orang dari latar, lalu baju lama di bagian badan diganti warna dan motif
+     * baju yang dipilih. Bukan sekadar tulisan.
+     */
     private void applyOutfit(String outfit) {
         if (bitmap == null) return;
-        // Tema warna baju diterapkan ke foto, plus nama baju ditulis di foto.
-        float warm = outfit.contains("Batik") || outfit.contains("Hanfu") ? 1.15f : 1.0f;
-        Bitmap out = bitmap.copy(Bitmap.Config.ARGB_8888, true);
-        Canvas c = new Canvas(out);
-        Paint paint = new Paint();
-        paint.setColor(android.graphics.Color.WHITE);
-        paint.setTextSize(90);
-        c.drawText(outfit, 40, out.getHeight() - 40, paint);
-        bitmap = out;
-        photoView.setImageBitmap(bitmap);
+        setStatus("AI lokal sedang memisahkan badan dari latar untuk mengganti baju: " + outfit + ". Tunggu sebentar.");
+        Bitmap src = bitmap;
+        try {
+            com.google.mlkit.vision.segmentation.Segmenter seg = com.google.mlkit.vision.segmentation.Segmentation.getClient(
+                new com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions.Builder()
+                    .setDetectorMode(com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions.SINGLE_IMAGE_MODE)
+                    .build());
+            com.google.mlkit.vision.common.InputImage img = com.google.mlkit.vision.common.InputImage.fromBitmap(src, 0);
+            seg.process(img).addOnSuccessListener(result -> {
+                try {
+                    java.nio.ByteBuffer mask = result.getBuffer();
+                    int w = result.getWidth(), h = result.getHeight();
+                    Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+                    // Daerah baju: dari bawah leher (25 persen tinggi badan) sampai bawah badan (90 persen).
+                    // Batas atas badan dicari dari piksel orang paling atas.
+                    int top = h, bottom = 0;
+                    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+                        if (mask.getFloat((y * w + x) * 4) > 0.5f) { if (y < top) top = y; if (y > bottom) bottom = y; }
+                    }
+                    int shirtTop = top + (bottom - top) * 30 / 100;
+                    int shirtBottom = top + (bottom - top) * 92 / 100;
+                    int ow = out.getWidth(), oh = out.getHeight();
+                    for (int y = 0; y < oh; y++) {
+                        for (int x = 0; x < ow; x++) {
+                            int mx = x * w / ow, my = y * h / oh;
+                            float conf = mask.getFloat((my * w + mx) * 4);
+                            if (conf > 0.5f && my >= shirtTop && my <= shirtBottom) {
+                                int[] rgb = outfitColor(outfit, x, y, ow, oh);
+                                int old = out.getPixel(x, y);
+                                int r = (int) (android.graphics.Color.red(old) * 0.25 + rgb[0] * 0.75);
+                                int g = (int) (android.graphics.Color.green(old) * 0.25 + rgb[1] * 0.75);
+                                int b = (int) (android.graphics.Color.blue(old) * 0.25 + rgb[2] * 0.75);
+                                out.setPixel(x, y, android.graphics.Color.rgb(r, g, b));
+                            }
+                        }
+                    }
+                    bitmap = out;
+                    photoView.setImageBitmap(bitmap);
+                    setStatus("Baju diganti dengan AI lokal: " + outfit + ". Badan orang dipisah dari latar, baju lamanya diganti warna dan motif baju baru.");
+                } catch (Exception e) { setStatus("AI ganti baju gagal, coba lagi."); }
+                seg.close();
+            }).addOnFailureListener(e -> setStatus("AI ganti baju gagal memuat model, coba lagi saat ada internet sekali saja untuk unduh modelnya."));
+        } catch (Exception e) { setStatus("AI ganti baju gagal, coba lagi."); }
+    }
+
+    /** Warna dan motif tiap baju: batik cokelat emas bergaris, kebaya lembut, hanfu merah emas, cheongsam merah, modern polos. */
+    private int[] outfitColor(String outfit, int x, int y, int w, int h) {
+        if (outfit.contains("Batik")) {
+            boolean stripe = ((x + y) / 40) % 2 == 0;
+            return stripe ? new int[]{120, 70, 20} : new int[]{200, 160, 60};
+        }
+        if (outfit.contains("Kebaya")) return new int[]{240, 200, 210};
+        if (outfit.contains("Hanfu")) {
+            boolean gold = (y % 60) < 8;
+            return gold ? new int[]{220, 180, 60} : new int[]{180, 30, 30};
+        }
+        if (outfit.contains("Cheongsam")) return new int[]{200, 20, 40};
+        if (outfit.contains("Tang Suit")) return new int[]{30, 60, 140};
+        if (outfit.contains("Ulos")) {
+            boolean stripe = (x / 30) % 3 == 0;
+            return stripe ? new int[]{180, 30, 30} : new int[]{30, 30, 30};
+        }
+        if (outfit.contains("Songket")) {
+            boolean gold = ((x + y) / 50) % 2 == 0;
+            return gold ? new int[]{220, 180, 60} : new int[]{120, 20, 60};
+        }
+        if (outfit.contains("Modern")) return new int[]{40, 90, 160};
+        return new int[]{150, 60, 30};
     }
 
     private void applyStudio(String style) {
