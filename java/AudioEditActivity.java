@@ -7,6 +7,7 @@ import android.media.MediaFormat;
 import android.media.MediaMuxer;
 import android.media.MediaPlayer;
 import android.media.audiofx.Equalizer;
+import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
@@ -22,6 +23,7 @@ public class AudioEditActivity extends Activity {
     private TextView statusText;
     private MediaPlayer player;
     private Equalizer equalizer;
+    private LoudnessEnhancer loudness;
     private boolean playing = false;
     private int crossoverMode = 4; // 1, 2, 3, atau 4
 
@@ -38,13 +40,21 @@ public class AudioEditActivity extends Activity {
             player.prepare();
             equalizer = new Equalizer(0, player.getAudioSessionId());
             equalizer.setEnabled(true);
+            loudness = new LoudnessEnhancer(player.getAudioSessionId());
+            loudness.setEnabled(true);
+            loudness.setTargetGain(0);
         } catch (Exception e) { setStatus("Audio tidak bisa dibuka: " + e.getMessage()); }
 
         SeekBar volumeBar = findViewById(R.id.volumeBar);
         volumeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
-                if (player != null) player.setVolume(p / 100f, p / 100f);
-                setStatus("Volume: " + p + " persen. Suara langsung berubah.");
+                if (player != null) {
+                    // 0-100: volume biasa. 101-200: penguat suara sampai +10 dB, jadi lagu benar-benar lebih keras.
+                    float v = Math.min(p, 100) / 100f;
+                    player.setVolume(v, v);
+                    if (loudness != null) loudness.setTargetGain(p > 100 ? (p - 100) * 10 : 0);
+                }
+                setStatus("Volume: " + p + " persen. Suara lagu langsung berubah, bukan suara lain.");
             }
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}
