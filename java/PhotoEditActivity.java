@@ -23,6 +23,9 @@ public class PhotoEditActivity extends Activity {
     private ImageView photoView;
     private Bitmap bitmap;
     private Bitmap original;
+    private float aspectW = 1, aspectH = 1;
+    private int exportSize = 3000;
+    private String exportFormat = "JPG";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -112,6 +115,8 @@ public class PhotoEditActivity extends Activity {
         addButton(R.id.ratio169Btn, "Ukuran 16 banding 9", () -> { aspectW = 16; aspectH = 9; applyAspect(); setStatus("Ukuran foto 16 banding 9."); });
         addButton(R.id.ratio916Btn, "Ukuran 9 banding 16", () -> { aspectW = 9; aspectH = 16; applyAspect(); setStatus("Ukuran foto 9 banding 16."); });
         addButton(R.id.ratio11Btn, "Ukuran 1 banding 1", () -> { aspectW = 1; aspectH = 1; applyAspect(); setStatus("Ukuran foto 1 banding 1."); });
+        addButton(R.id.ratio45Btn, "Ukuran 4 banding 5", () -> { aspectW = 4; aspectH = 5; applyAspect(); setStatus("Ukuran foto 4 banding 5."); });
+        addButton(R.id.ratio219Btn, "Ukuran 21 banding 9", () -> { aspectW = 21; aspectH = 9; applyAspect(); setStatus("Ukuran foto 21 banding 9, sinematik."); });
         // Resolusi ekspor: 600 sampai 6000 pixel
         addButton(R.id.size600Btn, "600 pixel", () -> { exportSize = 600; setStatus("Resolusi ekspor 600 pixel."); });
         addButton(R.id.size1080Btn, "1080 pixel", () -> { exportSize = 1080; setStatus("Resolusi ekspor 1080 pixel."); });
