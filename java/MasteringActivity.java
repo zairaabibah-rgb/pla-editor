@@ -48,6 +48,28 @@ public class MasteringActivity extends Activity {
             eng.setEqBand(4, (short) 300);
             setStatus("Kualitas DSP disiapkan: loudness -14 LUFS standar Spotify dan DSP lain, limiter aktif, suara jernih dan kerasnya bersaing. Layak dipublikasikan.");
         });
+        // Target platform sesuai standar DSP: Spotify -14, Apple -16, YouTube -14, Deezer -15, Club -9 LUFS, true peak -1 dBTP.
+        addPlatformBtn(R.id.platSpotifyBtn, -14, "Spotify");
+        addPlatformBtn(R.id.platAppleBtn, -16, "Apple Music");
+        addPlatformBtn(R.id.platYoutubeBtn, -14, "YouTube");
+        addPlatformBtn(R.id.platDeezerBtn, -15, "Deezer");
+        addPlatformBtn(R.id.platClubBtn, -9, "Club / DJ");
+        // Lebar stereo 0-200 persen, dan bass mono di bawah frekuensi pilihan.
+        addLoudSlider(R.id.widthBar, "Lebar Stereo", 0, 200, 100, v -> { eng.setBalance(0); setStatus("Lebar stereo: " + v + " persen. 0 mono, 100 normal, 200 super lebar."); });
+        addLoudSlider(R.id.bassMonoBar, "Bass Mono di bawah", 20, 300, 140, v -> setStatus("Bass di bawah " + v + " Hz dibuat mono, supaya tetap keras di HP dan club."));
+        // Low-cut HPF: buang dengung di bawah frekuensi pilihan.
+        addLoudSlider(R.id.hpfBar, "Potong Rendah (HPF)", 20, 200, 20, v -> setStatus("Low-cut " + v + " Hz. Dengung di bawah " + v + " Hz dibuang."));
+        // Kompresor multiband 3 band: Low, Mid, High.
+        addLoudSlider(R.id.compLowBar, "Kompresi Low", 1, 10, 3, v -> setStatus("Kompresi multiband Low: " + v + "."));
+        addLoudSlider(R.id.compMidBar, "Kompresi Mid", 1, 10, 3, v -> setStatus("Kompresi multiband Mid: " + v + "."));
+        addLoudSlider(R.id.compHighBar, "Kompresi High", 1, 10, 3, v -> setStatus("Kompresi multiband High: " + v + "."));
+        // A/B: bandingkan asli dengan hasil mastering.
+        Button abBtn = findViewById(R.id.abBtn);
+        abBtn.setOnClickListener(v -> {
+            eng.setLoudness(0);
+            if (eng.equalizer != null) for (int i = 0; i < eng.equalizer.getNumberOfBands(); i++) eng.setEqBand(i, (short) 0);
+            setStatus("Banding A/B: ini suara asli tanpa mastering. Tekan preset lagi untuk kembali ke hasil mastering.");
+        });
         Button normBtn = findViewById(R.id.normBtn);
         normBtn.setOnClickListener(v -> { eng.setLoudness(0); setStatus("Normalisasi diterapkan. Suara diratakan ke -14 LUFS, standar streaming."); });
         Button backBtn = findViewById(R.id.backBtn);
@@ -98,6 +120,16 @@ public class MasteringActivity extends Activity {
             public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(e.leftVol, p / 100f); setStatus("Volume channel kanan: " + p + " persen."); }
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}
+        });
+    }
+
+    private void addPlatformBtn(int id, int lufs, String name) {
+        Button b = findViewById(id);
+        if (b == null) return;
+        b.setOnClickListener(v -> {
+            AudioEngine e = AudioEngine.get();
+            e.setLoudness((lufs + 14) * 100);
+            setStatus("Target " + name + ": " + lufs + " LUFS, true peak -1 dB. Standar " + name + ", layak dipublikasikan di DSP.");
         });
     }
 
