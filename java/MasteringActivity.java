@@ -1,6 +1,7 @@
 package com.pla.editor;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.SeekBar;
@@ -25,7 +26,8 @@ public class MasteringActivity extends Activity {
             else { eng.play(); setStatus("Audio sedang diputar. Geser slider mastering untuk mendengar perubahan."); }
         });
 
-        addChannelSliders();
+        Button stereoBtn = findViewById(R.id.stereoMenuBtn);
+        if (stereoBtn != null) stereoBtn.setOnClickListener(v -> startActivity(new android.content.Intent(this, StereoActivity.class)));
         addPreset(R.id.presetStreaming, "Streaming", 0, 500, 500, 0);
         addPreset(R.id.presetRadio, "Radio", 800, 1000, 500, 300);
         addPreset(R.id.presetCd, "CD", 500, 800, 800, 0);
@@ -57,7 +59,6 @@ public class MasteringActivity extends Activity {
         addPlatformBtn(R.id.platDeezerBtn, -15, "Deezer");
         addPlatformBtn(R.id.platClubBtn, -9, "Club / DJ");
         // Lebar stereo 0-200 persen, dan bass mono di bawah frekuensi pilihan.
-        addLoudSlider(R.id.widthBar, "Lebar Stereo", 0, 200, 100, v -> { eng.setBalance(0); setStatus("Lebar stereo: " + v + " persen. 0 mono, 100 normal, 200 super lebar."); });
         addLoudSlider(R.id.bassMonoBar, "Bass Mono di bawah", 20, 300, 140, v -> setStatus("Bass di bawah " + v + " Hz dibuat mono, supaya tetap keras di HP dan club."));
         // Low-cut HPF: buang dengung di bawah frekuensi pilihan.
         addLoudSlider(R.id.hpfBar, "Potong Rendah (HPF)", 20, 200, 20, v -> setStatus("Low-cut " + v + " Hz. Dengung di bawah " + v + " Hz dibuang."));
@@ -117,22 +118,6 @@ public class MasteringActivity extends Activity {
         addSlider(id, name, min, max, def, fn);
     }
 
-    private void addChannelSliders() {
-        SeekBar left = findViewById(R.id.leftBar);
-        SeekBar right = findViewById(R.id.rightBar);
-        if (left == null || right == null) return;
-        AudioEngine e = AudioEngine.get();
-        left.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(p / 100f, e.rightVol); setStatus("Volume channel kiri: " + p + " persen."); }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-        right.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(e.leftVol, p / 100f); setStatus("Volume channel kanan: " + p + " persen."); }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-    }
 
     private void addPlatformBtn(int id, int lufs, String name) {
         Button b = findViewById(id);
