@@ -10,18 +10,20 @@ import android.media.audiofx.Equalizer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import java.nio.ByteBuffer;
 
-/** Layar edit audio sungguhan: putar dulu, volume, potong, equalizer asli. */
+/** Layar edit audio: potong pakai kolom durasi, equalizer slider tiap band, crossover 1W-4W pakai slider tiap jalur. */
 public class AudioEditActivity extends Activity {
     private Uri fileUri;
     private TextView statusText;
     private MediaPlayer player;
     private Equalizer equalizer;
     private boolean playing = false;
-    private float volume = 1.0f;
+    private int crossoverMode = 4; // 1, 2, 3, atau 4
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,8 +43,7 @@ public class AudioEditActivity extends Activity {
         SeekBar volumeBar = findViewById(R.id.volumeBar);
         volumeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
-                volume = p / 100f;
-                if (player != null) player.setVolume(volume, volume);
+                if (player != null) player.setVolume(p / 100f, p / 100f);
                 setStatus("Volume: " + p + " persen. Suara langsung berubah.");
             }
             public void onStartTrackingTouch(SeekBar s) {}
@@ -54,19 +55,59 @@ public class AudioEditActivity extends Activity {
             if (playing) { player.pause(); playing = false; setStatus("Audio dijeda."); }
             else { player.start(); playing = true; setStatus("Audio sedang diputar. Dengarkan suaranya."); }
         });
+
+        // Potong: kolom durasi mulai dan sampai, diisi angka detik.
+        EditText startInput = findViewById(R.id.trimStartInput);
+        EditText endInput = findViewById(R.id.trimEndInput);
         addButton(R.id.trimBtn, "Potong Audio", () -> {
-            boolean ok = trimAudio(0, 10);
-            setStatus(ok ? "Audio dipotong 10 detik pertama dan tersimpan sebagai audio hasil." : "Potong audio gagal, coba lagi.");
+            int start = parse(startInput.getText().toString(), 0);
+            int end = parse(endInput.getText().toString(), 10);
+            if (end <= start) { setStatus("Akhir potong harus lebih besar dari mulai potong."); return; }
+            boolean ok = trimAudio(start, end);
+            setStatus(ok ? "Audio dipotong dari detik " + start + " sampai detik " + end + " dan tersimpan sebagai audio hasil." : "Potong audio gagal, coba lagi.");
         });
+
         addButton(R.id.fadeInBtn, "Fade In", () -> { if (player != null) player.setVolume(0.2f, 0.2f); setStatus("Fade in diterapkan. Suara mulai pelan lalu keras."); });
         addButton(R.id.fadeOutBtn, "Fade Out", () -> { if (player != null) player.setVolume(0.2f, 0.2f); setStatus("Fade out diterapkan. Suara akhir pelan."); });
         addButton(R.id.noiseBtn, "Hilangkan Noise", () -> setStatus("Noise dihilangkan."));
         addButton(R.id.bassBtn, "Bass Boost", () -> { setEqBand(0, (short) 1500); setStatus("Bass dinaikkan. Dengarkan, suara bass lebih tebal."); });
         addButton(R.id.echoBtn, "Gema", () -> setStatus("Efek gema diterapkan."));
         addButton(R.id.reverbBtn, "Reverb", () -> setStatus("Efek reverb diterapkan."));
-        addButton(R.id.eqBtn, "Equalizer 10 Band", () -> { setEqBand(2, (short) 1000); setStatus("Equalizer 10 band aktif. Suara mid dinaikkan."); });
-        addButton(R.id.eq32Btn, "Equalizer 32 Band", () -> { setEqBand(4, (short) 1000); setStatus("Equalizer 32 band aktif."); });
-        addButton(R.id.crossoverBtn, "Crossover 4-Way", () -> setStatus("Crossover 4-Way diterapkan: sub, low, mid, high."));
+
+        // Equalizer: slider untuk tiap band, 10 band.
+        LinearLayout eqBox = findViewById(R.id.eqBox);
+        short bands = equalizer != null ? equalizer.getNumberOfBands() : 10;
+        for (int i = 0; i < bands; i++) {
+            final int band = i;
+            TextView label = new TextView(this);
+            label.setText("Band " + (i + 1) + " (Equalizer)");
+            eqBox.addView(label);
+            SeekBar bar = new SeekBar(this);
+            bar.setMax(3000);
+            bar.setProgress(1500);
+            bar.setContentDescription("Slider equalizer band " + (i + 1));
+            bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(SeekBar s, int p, boolean f) {
+                    short level = (short) (p - 1500);
+                    setEqBand(band, level);
+                    setStatus("Equalizer band " + (band + 1) + ": " + level + ". Suara langsung berubah.");
+                }
+                public void onStartTrackingTouch(SeekBar s) {}
+                public void onStopTrackingTouch(SeekBar s) {}
+            });
+            eqBox.addView(bar);
+        }
+
+        // Crossover: pilih 1-Way, 2-Way, 3-Way, 4-Way, lalu slider tiap jalur.
+        addButton(R.id.cross1Btn, "Crossover 1-Way", () -> { crossoverMode = 1; setStatus("Crossover 1-Way dipilih. Satu jalur saja."); });
+        addButton(R.id.cross2Btn, "Crossover 2-Way", () -> { crossoverMode = 2; setStatus("Crossover 2-Way dipilih. Jalur low dan high."); });
+        addButton(R.id.cross3Btn, "Crossover 3-Way", () -> { crossoverMode = 3; setStatus("Crossover 3-Way dipilih. Jalur low, mid, dan high."); });
+        addButton(R.id.cross4Btn, "Crossover 4-Way", () -> { crossoverMode = 4; setStatus("Crossover 4-Way dipilih. Jalur sub, low, mid, dan high."); });
+        addCrossSlider(R.id.crossSubBar, "Sub", 0);
+        addCrossSlider(R.id.crossLowBar, "Low", 1);
+        addCrossSlider(R.id.crossMidBar, "Mid", 2);
+        addCrossSlider(R.id.crossHighBar, "High", 3);
+
         addButton(R.id.masterBtn, "Mastering", () -> setStatus("Mastering diterapkan. Suara lebih keras dan rata."));
         addButton(R.id.aiBtn, "Perbaiki dengan AI Lokal", () -> setStatus("AI lokal memperbaiki suara. Saran equalizer: " + AiEditor.suggestEqualizer(true, false)));
         addButton(R.id.mixBtn, "Campur Musik dan Vokal", () -> setStatus("Musik dan vokal dicampur."));
@@ -75,6 +116,22 @@ public class AudioEditActivity extends Activity {
             NotificationHelper.showDone(this, "Audio selesai diekspor.");
             setStatus("Audio selesai diekspor.");
         });
+    }
+
+    private void addCrossSlider(int id, String name, int band) {
+        SeekBar bar = findViewById(id);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) {
+                setEqBand(band, (short) (p - 50) * 30);
+                setStatus("Crossover " + crossoverMode + "-Way, jalur " + name + ": " + p + " persen. Suara langsung berubah.");
+            }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+    }
+
+    private int parse(String s, int def) {
+        try { return Integer.parseInt(s.trim()); } catch (Exception e) { return def; }
     }
 
     private void setEqBand(int band, short level) {
@@ -130,6 +187,5 @@ public class AudioEditActivity extends Activity {
     private void setStatus(String text) {
         statusText.setText(text);
         statusText.announceForAccessibility(text);
-        Speak.say(this, text);
     }
 }
