@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit Audio" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume" />
+    <SeekBar android:id="@+id/volumeBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="100" />
+    <Button android:id="@+id/trimBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Potong Audio" />
+    <Button android:id="@+id/fadeInBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fade In" />
+    <Button android:id="@+id/fadeOutBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fade Out" />
+    <Button android:id="@+id/noiseBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hilangkan Noise" />
+    <Button android:id="@+id/bassBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bass Boost" />
+    <Button android:id="@+id/echoBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema" />
+    <Button android:id="@+id/reverbBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reverb" />
+    <Button android:id="@+id/eqBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Equalizer 10 Band" />
+    <Button android:id="@+id/eq32Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Equalizer 32 Band" />
+    <Button android:id="@+id/crossoverBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Crossover 4-Way" />
+    <Button android:id="@+id/masterBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mastering" />
+    <Button android:id="@+id/aiBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Perbaiki dengan AI Lokal" />
+    <Button android:id="@+id/mixBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur Musik dan Vokal" />
+    <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
+</LinearLayout>
+</ScrollView>
