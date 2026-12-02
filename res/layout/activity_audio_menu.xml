@@ -5,6 +5,7 @@
     android:orientation="vertical" android:padding="16dp">
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit Audio" android:textSize="20sp" />
     <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <Button android:id="@+id/pickBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Berkas Audio" />
     <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Audio" />
     <Button android:id="@+id/trimMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Potong Audio" />
     <Button android:id="@+id/eqMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Equalizer" />
@@ -13,5 +14,9 @@
     <Button android:id="@+id/effectsMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Efek" />
     <Button android:id="@+id/spatialMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Suara 3D dan 8D" />
     <Button android:id="@+id/mixMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campur Audio" />
+    <Button android:id="@+id/stereoMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stereo (Kiri dan Kanan)" />
+    <Button android:id="@+id/reverbMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema (Reverb)" />
+    <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
 </LinearLayout>
 </ScrollView>
