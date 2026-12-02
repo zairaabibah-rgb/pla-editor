@@ -30,11 +30,7 @@
     <SeekBar android:id="@+id/crossHighBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" android:enabled="false" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Frekuensi High (2000-20000 Hz)" />
     <SeekBar android:id="@+id/freqHighBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kontrol per channel — kiri dan kanan (stereo, bukan gema)" android:textSize="18sp" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume channel kiri" />
-    <SeekBar android:id="@+id/leftBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume channel kanan" />
-    <SeekBar android:id="@+id/rightBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
+    <Button android:id="@+id/stereoMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buka Menu Stereo (Kiri dan Kanan)" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
 </LinearLayout>
