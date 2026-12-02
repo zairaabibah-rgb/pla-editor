@@ -128,6 +128,5 @@ public class PhotoEditActivity extends Activity {
     private void setStatus(String text) {
         statusText.setText(text);
         statusText.announceForAccessibility(text);
-        Speak.say(this, text);
     }
 }
