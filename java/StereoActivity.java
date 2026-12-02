@@ -47,7 +47,7 @@ public class StereoActivity extends Activity {
         });
         Button monoBtn = findViewById(R.id.monoBtn);
         monoBtn.setOnClickListener(v -> {
-            eng.setChannelVolume(0.7f, 0.7f);
+            eng.setChannelVolume(0.5f, 0.5f);
             setStatus("Stereo dijadikan mono. Kiri dan kanan sama.");
         });
         Button exportBtn = findViewById(R.id.exportBtn);
@@ -61,6 +61,7 @@ public class StereoActivity extends Activity {
 
     private void addChannelSlider(int id, String name, boolean left) {
         SeekBar bar = findViewById(id);
+        bar.setProgress((int) ((left ? eng.leftVol : eng.rightVol) * 100));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
                 if (left) eng.setChannelVolume(p / 100f, eng.rightVol);
