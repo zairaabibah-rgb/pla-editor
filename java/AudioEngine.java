@@ -134,7 +134,7 @@ public class AudioEngine {
         } catch (Exception e) { return false; }
     }
 
-    private void writeWavHeader(FileOutputStream fos, int dataLen, int sampleRate, int channels) throws Exception {
+    public static void writeWavHeader(FileOutputStream fos, int dataLen, int sampleRate, int channels) throws Exception {
         int byteRate = sampleRate * channels * 2;
         fos.write("RIFF".getBytes());
         writeInt(fos, 36 + dataLen);
@@ -150,10 +150,10 @@ public class AudioEngine {
         fos.write("data".getBytes());
         writeInt(fos, dataLen);
     }
-    private void writeInt(FileOutputStream fos, int v) throws Exception {
+    private static void writeInt(FileOutputStream fos, int v) throws Exception {
         fos.write(v & 0xff); fos.write((v >> 8) & 0xff); fos.write((v >> 16) & 0xff); fos.write((v >> 24) & 0xff);
     }
-    private void writeShort(FileOutputStream fos, short v) throws Exception {
+    private static void writeShort(FileOutputStream fos, short v) throws Exception {
         fos.write(v & 0xff); fos.write((v >> 8) & 0xff);
     }
 
