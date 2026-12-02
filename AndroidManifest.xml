@@ -21,5 +21,6 @@
         <activity android:name=".EffectsActivity" android:exported="false" />
         <activity android:name=".VideoTrimActivity" android:exported="false" />
         <activity android:name=".MixActivity" android:exported="false" />
+        <activity android:name=".SpatialActivity" android:exported="false" />
     </application>
 </manifest>
