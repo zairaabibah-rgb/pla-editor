@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Menu Gema (Reverb)" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Audio" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pilih jenis gema" android:textSize="18sp" />
+    <Button android:id="@+id/revSmallBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema Ruangan Kecil" />
+    <Button android:id="@+id/revMediumBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema Ruangan Sedang" />
+    <Button android:id="@+id/revLargeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema Aula Besar" />
+    <Button android:id="@+id/revPlateBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema Pelat (Plate)" />
+    <Button android:id="@+id/revHallBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gema Ruang Konser" />
+    <Button android:id="@+id/revOffBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Matikan Gema" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Campuran gema basah-kering (0-100)" />
+    <SeekBar android:id="@+id/wetDryBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Waktu gema / decay (0-100)" />
+    <SeekBar android:id="@+id/decayBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pre-delay (0-200 milidetik)" />
+    <SeekBar android:id="@+id/preDelayBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="0" />
+    <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
+</LinearLayout>
+</ScrollView>
