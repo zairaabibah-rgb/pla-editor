@@ -18,6 +18,7 @@
     <SeekBar android:id="@+id/leftBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume channel kanan" />
     <SeekBar android:id="@+id/rightBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
+    <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
 </LinearLayout>
 </ScrollView>
