@@ -7,6 +7,10 @@ import android.media.MediaFormat;
  * Memakai MediaExtractor dan MediaCodec di HP, tanpa server.
  */
 public class VideoEditor {
+    public static String trimInfo(int start, int end) {
+        return "Durasi hasil: " + (end - start) + " detik.";
+    }
+
     public static String info(String path) throws Exception {
         MediaExtractor ex = new MediaExtractor();
         ex.setDataSource(path);
