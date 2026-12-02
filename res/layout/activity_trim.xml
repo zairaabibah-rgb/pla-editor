@@ -26,6 +26,7 @@
     </LinearLayout>
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Format audio" />
     <Button android:id="@+id/wavBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor WAV 44.1 kHz 16-bit" />
+    <Button android:id="@+id/revBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Balik Audio (Reverse)" />
     <Button android:id="@+id/m4aBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Format M4A" />
     <Button android:id="@+id/trimBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Potong" />
     <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
