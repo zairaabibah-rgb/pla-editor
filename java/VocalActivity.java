@@ -7,18 +7,35 @@ import android.media.MediaFormat;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import ai.onnxruntime.OnnxTensor;
+import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtSession;
 
-/** AI Lokal Pisah Vokal dan Musik — profesional, tanpa API, tanpa internet.
- * Vokal rekaman biasanya di tengah (center), musik menyebar kiri-kanan.
- * Vokal = sinyal tengah (L+R)/2. Musik tanpa vokal = sinyal samping (L-R)/2 (karaoke).
- * Lagu mono tetap bisa: vokal saja bisa dipisah, musik tanpa vokal tidak bisa karena hanya ada satu saluran.
- * Semua kegagalan menampilkan alasan aslinya, bukan sekadar "gagal".
+/** AI SUNGGUHAN pisah vokal dan musik: HT-Demucs, model neural network yang berjalan di HP.
+ * Tanpa kode API, tanpa server, tanpa kunci. Model diunduh sekali saja dari Hugging Face
+ * (berkas publik, gratis, 166 MB), lalu tersimpan di HP dan dipakai tanpa internet.
+ * Cara kerja: lagu dipotong jadi potongan 7,8 detik, tiap potongan diproses model AI,
+ * hasilnya 4 jalur (drum, bass, lain-lain, vokal). Vokal diambil jalur vokal, musik
+ * tanpa vokal = drum + bass + lain-lain. Berfungsi untuk lagu stereo MAUPUN mono.
+ * Prosesnya memang lama di HP, beberapa menit untuk satu lagu, itu wajar untuk AI.
  */
 public class VocalActivity extends Activity {
     private TextView statusText;
     private AudioEngine eng;
+    private static final String MODEL_URL = "https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs_fp16weights.onnx";
+    private static final String MODEL_NAME = "htdemucs_fp16weights.onnx";
+    private static final int N = 343980; // 7,8 detik x 44100
+    private static final int OVERLAP = N / 4;
 
     private static class Pcm {
         byte[] data;
@@ -31,7 +48,7 @@ public class VocalActivity extends Activity {
         setContentView(R.layout.activity_vocal);
         statusText = findViewById(R.id.statusText);
         eng = AudioEngine.get();
-        setStatus("AI lokal pisah vokal dan musik. Analisis dulu, baru pisah.");
+        setStatus("AI sungguhan pisah vokal dan musik (HT-Demucs). Model AI diunduh sekali saja, lalu jalan di HP tanpa internet dan tanpa kode API.");
 
         Button playBtn = findViewById(R.id.playBtn);
         playBtn.setOnClickListener(v -> {
@@ -40,34 +57,29 @@ public class VocalActivity extends Activity {
             else { eng.play(); setStatus("Audio sedang diputar."); }
         });
         Button analyzeBtn = findViewById(R.id.analyzeBtn);
+        analyzeBtn.setText("Unduh Model AI (Sekali Saja)");
         analyzeBtn.setOnClickListener(v -> {
-            if (eng.uri == null) { setStatus("Pilih berkas audio dulu di menu edit audio."); return; }
-            setStatus("AI lokal menganalisis vokal dan musik. Tunggu sebentar.");
+            setStatus("Mengunduh model AI, 166 MB. Pakai WiFi, jangan tutup aplikasi.");
             new Thread(() -> {
-                Pcm pcm = decodePcm();
-                runOnUiThread(() -> {
-                    if (pcm == null) { setStatus("Analisis gagal: audio tidak bisa dibaca. Coba format MP3, M4A, atau WAV."); return; }
-                    if (pcm.channels < 2) { setStatus("Analisis selesai. Lagu ini mono, satu saluran saja. Vokal saja masih bisa dipisah, tapi musik tanpa vokal tidak bisa dipisah dari lagu mono."); return; }
-                    double r = analyze(pcm);
-                    setStatus("Analisis AI selesai. Vokal di tengah: " + (int) (r * 100) + " persen. Pisahan vokal dan musik " + (r > 0.6 ? "bersih, layak dipakai." : "cukup, masih ada sisa musik di vokal."));
-                });
+                String msg = downloadModel();
+                runOnUiThread(() -> setStatus(msg));
             }).start();
         });
         Button vocalBtn = findViewById(R.id.vocalBtn);
         vocalBtn.setOnClickListener(v -> {
             if (eng.uri == null) { setStatus("Pilih berkas audio dulu di menu edit audio."); return; }
-            setStatus("Memisah vokal. Tunggu sebentar.");
+            setStatus("AI sedang memisah vokal. Ini lama, beberapa menit, jangan tutup aplikasi.");
             new Thread(() -> {
-                String msg = separate(true);
+                String msg = separateAi(true);
                 runOnUiThread(() -> setStatus(msg));
             }).start();
         });
         Button musicBtn = findViewById(R.id.musicBtn);
         musicBtn.setOnClickListener(v -> {
             if (eng.uri == null) { setStatus("Pilih berkas audio dulu di menu edit audio."); return; }
-            setStatus("Memisah musik tanpa vokal. Tunggu sebentar.");
+            setStatus("AI sedang memisah musik tanpa vokal. Ini lama, beberapa menit, jangan tutup aplikasi.");
             new Thread(() -> {
-                String msg = separate(false);
+                String msg = separateAi(false);
                 runOnUiThread(() -> setStatus(msg));
             }).start();
         });
@@ -81,7 +93,36 @@ public class VocalActivity extends Activity {
         backBtn.setOnClickListener(v -> finish());
     }
 
-    /** Decode audio ke PCM 16-bit. Format keluaran decoder dipakai sungguhan, karena kadang beda dari format berkas. */
+    private File modelFile() {
+        return new File(getExternalFilesDir(null), MODEL_NAME);
+    }
+
+    private String downloadModel() {
+        try {
+            File f = modelFile();
+            if (f.exists() && f.length() > 100_000_000) return "Model AI sudah ada di HP, tidak perlu unduh lagi. Silakan pisah vokal atau musik.";
+            HttpURLConnection c = (HttpURLConnection) new URL(MODEL_URL).openConnection();
+            c.setConnectTimeout(30000);
+            c.setReadTimeout(60000);
+            c.connect();
+            if (c.getResponseCode() != 200) return "Unduh model gagal, kode " + c.getResponseCode() + ". Coba lagi saat ada internet.";
+            long total = c.getContentLengthLong();
+            InputStream in = c.getInputStream();
+            FileOutputStream out = new FileOutputStream(f);
+            byte[] buf = new byte[65536];
+            long got = 0;
+            int n;
+            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n; }
+            out.close();
+            in.close();
+            if (f.length() < 100_000_000) { f.delete(); return "Unduh model tidak lengkap, coba lagi."; }
+            return "Model AI selesai diunduh (" + (f.length() / 1024 / 1024) + " MB) dan tersimpan di HP. Sekarang bisa pisah vokal dan musik tanpa internet.";
+        } catch (Exception e) {
+            return "Unduh model gagal: " + (e.getMessage() != null ? e.getMessage() : "kesalahan tidak diketahui") + ". Coba lagi saat ada internet.";
+        }
+    }
+
+    /** Decode audio ke PCM 16-bit, format keluaran decoder dipakai sungguhan. */
     private Pcm decodePcm() {
         MediaExtractor ex = null;
         MediaCodec dec = null;
@@ -110,7 +151,7 @@ public class VocalActivity extends Activity {
             boolean inputEos = false;
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             int guard = 0;
-            while (!done && guard++ < 100000) {
+            while (!done && guard++ < 200000) {
                 if (!inputEos) {
                     int inIdx = dec.dequeueInputBuffer(10000);
                     if (inIdx >= 0) {
@@ -131,8 +172,6 @@ public class VocalActivity extends Activity {
                     }
                     dec.releaseOutputBuffer(outIdx, false);
                     if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) done = true;
-                } else if (inputEos && outIdx == MediaCodec.INFO_TRY_AGAIN_LATER) {
-                    // Tunggu sebentar, decoder masih mengeluarkan sisa.
                 }
             }
             byte[] rawData = raw.toByteArray();
@@ -141,7 +180,6 @@ public class VocalActivity extends Activity {
             pcm.sampleRate = sampleRate;
             pcm.channels = channels;
             if (isFloat) {
-                // Ubah PCM float ke 16-bit.
                 int frames = rawData.length / (4 * channels);
                 pcm.data = new byte[frames * channels * 2];
                 for (int i = 0; i < frames * channels; i++) {
@@ -164,62 +202,117 @@ public class VocalActivity extends Activity {
         }
     }
 
-    private double analyze(Pcm pcm) {
-        double midE = 0, sideE = 0;
-        int frames = pcm.data.length / 4;
-        for (int i = 0; i < frames; i += 10) {
-            short l = (short) ((pcm.data[i * 4 + 1] << 8) | (pcm.data[i * 4] & 0xff));
-            short r = (short) ((pcm.data[i * 4 + 3] << 8) | (pcm.data[i * 4 + 2] & 0xff));
-            double mid = (l + r) / 2.0, side = (l - r) / 2.0;
-            midE += mid * mid; sideE += side * side;
+    /** Ubah PCM jadi float stereo 44100 Hz untuk model AI. */
+    private float[][] toFloatStereo(Pcm pcm) {
+        int frames = pcm.data.length / (pcm.channels * 2);
+        float[][] out = new float[2][];
+        double ratio = (double) pcm.sampleRate / 44100.0;
+        int outFrames = (int) (frames / ratio);
+        out[0] = new float[outFrames];
+        out[1] = new float[outFrames];
+        for (int i = 0; i < outFrames; i++) {
+            double src = i * ratio;
+            int s0 = (int) src;
+            double frac = src - s0;
+            int s1 = Math.min(s0 + 1, frames - 1);
+            for (int ch = 0; ch < 2; ch++) {
+                int c = pcm.channels == 1 ? 0 : ch;
+                short v0 = (short) ((pcm.data[(s0 * pcm.channels + c) * 2 + 1] << 8) | (pcm.data[(s0 * pcm.channels + c) * 2] & 0xff));
+                short v1 = (short) ((pcm.data[(s1 * pcm.channels + c) * 2 + 1] << 8) | (pcm.data[(s1 * pcm.channels + c) * 2] & 0xff));
+                out[ch][i] = (float) (((v0 + (v1 - v0) * frac) / 32768.0));
+            }
         }
-        return midE / Math.max(1, midE + sideE);
+        return out;
     }
 
-    private String separate(boolean vocal) {
+    private String separateAi(boolean vocal) {
         try {
+            File model = modelFile();
+            if (!model.exists() || model.length() < 100_000_000) {
+                String dl = downloadModel();
+                if (!model.exists() || model.length() < 100_000_000) return "Model AI belum ada. " + dl;
+            }
             Pcm pcm = decodePcm();
-            if (pcm == null) return "Pisah gagal: audio tidak bisa dibaca atau formatnya tidak didukung. Coba MP3, M4A, atau WAV.";
-            if (pcm.channels < 2) {
-                if (!vocal) return "Tidak bisa dipisah: lagu ini mono, hanya satu saluran, jadi vokal dan musiknya menyatu di saluran yang sama. Pisah vokal saja masih bisa.";
-                // Mono: vokal = sinyal aslinya, dibuat stereo.
-                byte[] out = new byte[pcm.data.length * 2];
-                for (int i = 0; i < pcm.data.length / 2; i++) {
-                    out[i * 4] = pcm.data[i * 2];
-                    out[i * 4 + 1] = pcm.data[i * 2 + 1];
-                    out[i * 4 + 2] = pcm.data[i * 2];
-                    out[i * 4 + 3] = pcm.data[i * 2 + 1];
+            if (pcm == null) return "Pisah gagal: audio tidak bisa dibaca. Coba MP3, M4A, atau WAV.";
+            float[][] mix = toFloatStereo(pcm);
+            int total = mix[0].length;
+            int stride = N - OVERLAP;
+            int nChunks = Math.max(1, (total + stride - 1) / stride);
+            float[] window = new float[N];
+            for (int i = 0; i < N; i++) {
+                if (i < OVERLAP) window[i] = (float) i / OVERLAP;
+                else if (i >= N - OVERLAP) window[i] = (float) (N - 1 - i) / OVERLAP;
+                else window[i] = 1f;
+            }
+            float[][] vocalOut = new float[2][total];
+            float[][] musicOut = new float[2][total];
+            float[] weight = new float[total];
+
+            OrtEnvironment env = OrtEnvironment.getEnvironment();
+            OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
+            opts.setIntraOpNumThreads(2);
+            OrtSession session = env.createSession(model.getAbsolutePath(), opts);
+            try {
+                for (int ci = 0; ci < nChunks; ci++) {
+                    final int chunkIdx = ci;
+                    runOnUiThread(() -> setStatus("AI memproses potongan " + (chunkIdx + 1) + " dari " + nChunks + ". Jangan tutup aplikasi."));
+                    int start = ci * stride;
+                    int end = Math.min(start + N, total);
+                    int clen = end - start;
+                    float[] chunk = new float[2 * N];
+                    for (int ch = 0; ch < 2; ch++) {
+                        for (int i = 0; i < clen; i++) chunk[ch * N + i] = mix[ch][start + i];
+                    }
+                    OnnxTensor input = OnnxTensor.createTensor(env, FloatBuffer.wrap(chunk), new long[]{1, 2, N});
+                    Map<String, OnnxTensor> inputs = new HashMap<>();
+                    inputs.put("mix", input);
+                    OrtSession.Result result = session.run(inputs);
+                    OnnxTensor stems = (OnnxTensor) result.get(0);
+                    float[] s = new float[4 * 2 * N];
+                    stems.getFloatBuffer().get(s);
+                    result.close();
+                    input.close();
+                    // Urutan jalur: 0 drum, 1 bass, 2 lain-lain, 3 vokal.
+                    for (int ch = 0; ch < 2; ch++) {
+                        for (int i = 0; i < clen; i++) {
+                            float w = window[i];
+                            float v = s[(3 * 2 + ch) * N + i];
+                            float m = s[(0 * 2 + ch) * N + i] + s[(1 * 2 + ch) * N + i] + s[(2 * 2 + ch) * N + i];
+                            vocalOut[ch][start + i] += v * w;
+                            musicOut[ch][start + i] += m * w;
+                            if (ch == 0) weight[start + i] += w;
+                        }
+                    }
                 }
-                writeWav(out, pcm.sampleRate, 2, "_vokal");
-                return "Vokal selesai dipisah dari lagu mono, tersimpan dengan judul asli ditambah _vokal.";
+            } finally {
+                session.close();
             }
-            byte[] data = pcm.data;
-            byte[] out = new byte[data.length];
-            int frames = data.length / 4;
-            for (int i = 0; i < frames; i++) {
-                short l = (short) ((data[i * 4 + 1] << 8) | (data[i * 4] & 0xff));
-                short r = (short) ((data[i * 4 + 3] << 8) | (data[i * 4 + 2] & 0xff));
-                short v = vocal ? (short) ((l + r) / 2) : (short) ((l - r) / 2);
-                out[i * 4] = (byte) (v & 0xff);
-                out[i * 4 + 1] = (byte) ((v >> 8) & 0xff);
-                out[i * 4 + 2] = (byte) (v & 0xff);
-                out[i * 4 + 3] = (byte) ((v >> 8) & 0xff);
+            float[][] chosen = vocal ? vocalOut : musicOut;
+            byte[] wav = new byte[total * 4];
+            for (int i = 0; i < total; i++) {
+                float w = Math.max(weight[i], 1e-8f);
+                for (int ch = 0; ch < 2; ch++) {
+                    float f = chosen[ch][i] / w;
+                    if (f > 1) f = 1; if (f < -1) f = -1;
+                    short s16 = (short) (f * 32767);
+                    int pos = i * 4 + ch * 2;
+                    wav[pos] = (byte) (s16 & 0xff);
+                    wav[pos + 1] = (byte) ((s16 >> 8) & 0xff);
+                }
             }
-            String suffix = vocal ? "_vokal" : "_musik_tanpa_vokal";
-            writeWav(out, pcm.sampleRate, 2, suffix);
-            return vocal ? "Vokal selesai dipisah, tersimpan dengan judul asli ditambah _vokal."
-                    : "Musik tanpa vokal selesai dipisah, tersimpan dengan judul asli ditambah _musik_tanpa_vokal.";
+            String suffix = vocal ? "_vokal_ai" : "_musik_tanpa_vokal_ai";
+            String file = getExternalFilesDir(null) + "/" + eng.exportName(suffix, "wav");
+            FileOutputStream fos = new FileOutputStream(file);
+            AudioEngine.writeWavHeader(fos, wav.length, 44100, 2);
+            fos.write(wav);
+            fos.close();
+            return vocal ? "Vokal selesai dipisah dengan AI sungguhan (HT-Demucs), tersimpan dengan judul asli ditambah _vokal_ai. Suara tetap bagus, bukan trik tengah-kiri-kanan."
+                    : "Musik tanpa vokal selesai dipisah dengan AI sungguhan (HT-Demucs), tersimpan dengan judul asli ditambah _musik_tanpa_vokal_ai. Suara tetap bagus.";
+        } catch (OutOfMemoryError e) {
+            return "Pisah gagal: memori HP tidak cukup untuk model AI ini. Coba lagu yang lebih pendek.";
         } catch (Exception e) {
             return "Pisah gagal: " + (e.getMessage() != null ? e.getMessage() : "kesalahan tidak diketahui") + ". Coba lagi.";
         }
-    }
-
-    private void writeWav(byte[] data, int sampleRate, int channels, String suffix) throws Exception {
-        String file = getExternalFilesDir(null) + "/" + eng.exportName(suffix, "wav");
-        FileOutputStream fos = new FileOutputStream(file);
-        AudioEngine.writeWavHeader(fos, data.length, sampleRate, channels);
-        fos.write(data);
-        fos.close();
     }
 
     private void setStatus(String text) {
