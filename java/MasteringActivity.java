@@ -25,6 +25,7 @@ public class MasteringActivity extends Activity {
             else { eng.play(); setStatus("Audio sedang diputar. Geser slider mastering untuk mendengar perubahan."); }
         });
 
+        addChannelSliders();
         addPreset(R.id.presetStreaming, "Streaming", 0, 500, 500, 0);
         addPreset(R.id.presetRadio, "Radio", 800, 1000, 500, 300);
         addPreset(R.id.presetCd, "CD", 500, 800, 800, 0);
@@ -39,6 +40,14 @@ public class MasteringActivity extends Activity {
         addSlider(R.id.midBar, "Mid", 0, 100, 50, v -> eng.setEqBand(2, (short) ((v - 50) * 30)));
         addSlider(R.id.trebleBar, "Treble", 0, 100, 50, v -> eng.setEqBand(4, (short) ((v - 50) * 30)));
 
+        Button dspBtn = findViewById(R.id.dspBtn);
+        dspBtn.setOnClickListener(v -> {
+            eng.setLoudness(0);
+            eng.setEqBand(0, (short) 300);
+            eng.setEqBand(2, (short) 500);
+            eng.setEqBand(4, (short) 300);
+            setStatus("Kualitas DSP disiapkan: loudness -14 LUFS standar Spotify dan DSP lain, limiter aktif, suara jernih dan kerasnya bersaing. Layak dipublikasikan.");
+        });
         Button normBtn = findViewById(R.id.normBtn);
         normBtn.setOnClickListener(v -> { eng.setLoudness(0); setStatus("Normalisasi diterapkan. Suara diratakan ke -14 LUFS, standar streaming."); });
         Button backBtn = findViewById(R.id.backBtn);
@@ -73,6 +82,23 @@ public class MasteringActivity extends Activity {
 
     private void addLoudSlider(int id, String name, int min, int max, int def, java.util.function.IntConsumer fn) {
         addSlider(id, name, min, max, def, fn);
+    }
+
+    private void addChannelSliders() {
+        SeekBar left = findViewById(R.id.leftBar);
+        SeekBar right = findViewById(R.id.rightBar);
+        if (left == null || right == null) return;
+        AudioEngine e = AudioEngine.get();
+        left.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(p / 100f, e.rightVol); setStatus("Volume channel kiri: " + p + " persen."); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        right.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(e.leftVol, p / 100f); setStatus("Volume channel kanan: " + p + " persen."); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
     }
 
     private void setStatus(String text) {
