@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AI Pisah Vokal dan Musik" android:textSize="20sp" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Siap." />
+    <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Audio" />
+    <Button android:id="@+id/analyzeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Analisis AI Lokal" />
+    <Button android:id="@+id/vocalBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pisah Vokal Saja" />
+    <Button android:id="@+id/musicBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pisah Musik Tanpa Vokal" />
+    <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Audio" />
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kembali" />
+</LinearLayout>
+</ScrollView>
