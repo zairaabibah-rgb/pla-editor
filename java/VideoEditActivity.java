@@ -99,7 +99,7 @@ public class VideoEditActivity extends Activity {
                 ex.readSampleData(buf, 0);
                 long t = ex.getSampleTime();
                 if (t > endUs) break;
-                info.offset = 0; info.size = ex.getSampleSize(); info.presentationTimeUs = t - start * 1000000L; info.flags = ex.getSampleFlags();
+                info.offset = 0; info.size = (int) ex.getSampleSize(); info.presentationTimeUs = t - start * 1000000L; info.flags = ex.getSampleFlags();
                 mux.writeSampleData(map[track], buf, info);
                 ex.advance();
             }
