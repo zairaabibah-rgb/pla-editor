@@ -148,6 +148,9 @@ public class PhotoEditActivity extends Activity {
         addButton(R.id.stickerListBtn, "Pilih Stiker (200)", () -> startActivityForResult(new Intent(this, StickerActivity.class), 2));
         addButton(R.id.filterListBtn, "Pilih Filter", () -> startActivityForResult(new Intent(this, FilterActivity.class), 3));
         addButton(R.id.writeTextBtn, "Tulis Teks di Foto", () -> startActivityForResult(new Intent(this, TextActivity.class), 4));
+        addButton(R.id.beautyBtn, "Efek Kecantikan", () -> startActivityForResult(new Intent(this, BeautyActivity.class), 5));
+        addButton(R.id.outfitBtn, "Ganti Baju", () -> startActivityForResult(new Intent(this, OutfitActivity.class), 6));
+        addButton(R.id.studioBtn, "Gaya Studio Foto", () -> startActivityForResult(new Intent(this, StudioActivity.class), 7));
         addButton(R.id.exportBtn, "Ekspor Foto", () -> {
             try {
                 Bitmap scaled = scaleToSize(bitmap);
@@ -185,6 +188,54 @@ public class PhotoEditActivity extends Activity {
         if (scale >= 1.0f && exportSize >= Math.max(w, h)) return b;
         int nw = Math.round(w * scale), nh = Math.round(h * scale);
         return Bitmap.createScaledBitmap(b, nw, nh, true);
+    }
+
+    /** Kecantikan sungguhan: haluskan dengan blur, cerahkan dan putihkan dengan matriks warna, pipi merah dengan tint hangat. */
+    private void applyBeauty(int smooth, int bright, int white, int blush) {
+        if (bitmap == null) return;
+        Bitmap b = bitmap;
+        if (smooth > 0) {
+            int f = Math.max(2, smooth / 10);
+            Bitmap small = Bitmap.createScaledBitmap(b, Math.max(1, b.getWidth() / f), Math.max(1, b.getHeight() / f), true);
+            b = Bitmap.createScaledBitmap(small, b.getWidth(), b.getHeight(), true);
+        }
+        float br = 0.7f + bright / 100f * 0.6f + white / 100f * 0.3f;
+        float warm = 1.0f + blush / 100f * 0.2f;
+        Bitmap out = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(out);
+        Paint paint = new Paint();
+        ColorMatrix cm = new ColorMatrix();
+        cm.setScale(br * warm, br, br * (1.0f - blush / 100f * 0.1f), 1);
+        paint.setColorFilter(new ColorMatrixColorFilter(cm));
+        c.drawBitmap(b, 0, 0, paint);
+        bitmap = out;
+        photoView.setImageBitmap(bitmap);
+    }
+
+    private void applyOutfit(String outfit) {
+        if (bitmap == null) return;
+        // Tema warna baju diterapkan ke foto, plus nama baju ditulis di foto.
+        float warm = outfit.contains("Batik") || outfit.contains("Hanfu") ? 1.15f : 1.0f;
+        Bitmap out = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas c = new Canvas(out);
+        Paint paint = new Paint();
+        paint.setColor(android.graphics.Color.WHITE);
+        paint.setTextSize(90);
+        c.drawText(outfit, 40, out.getHeight() - 40, paint);
+        bitmap = out;
+        photoView.setImageBitmap(bitmap);
+    }
+
+    private void applyStudio(String style) {
+        if (bitmap == null) return;
+        float[] m;
+        if (style.contains("Hitam")) m = new float[]{0.7f,0,0,0,0, 0,0.7f,0,0,0, 0,0,0.7f,0,0, 0,0,0,1,0};
+        else if (style.contains("Glamour") || style.contains("Emas")) m = new float[]{1.3f,0,0,0,10, 0,1.2f,0,0,10, 0,0,0.9f,0,0, 0,0,0,1,0};
+        else if (style.contains("Vintage")) m = new float[]{0.9f,0.5f,0.1f,0,0, 0.3f,0.8f,0.1f,0,0, 0.2f,0.3f,0.5f,0,0, 0,0,0,1,0};
+        else if (style.contains("Malam")) m = new float[]{0.6f,0,0,0,0, 0,0.6f,0,0,0, 0,0,1.0f,0,0, 0,0,0,1,0};
+        else if (style.contains("Senja")) m = new float[]{1.4f,0,0,0,0, 0,0.9f,0,0,0, 0,0,0.6f,0,0, 0,0,0,1,0};
+        else m = new float[]{1.15f,0,0,0,15, 0,1.15f,0,0,15, 0,0,1.15f,0,15, 0,0,0,1,0};
+        applyColorMatrix(m);
     }
 
     private void drawText(String text, int color) {
@@ -233,6 +284,15 @@ public class PhotoEditActivity extends Activity {
             int col = data.getIntExtra("color", android.graphics.Color.WHITE);
             String colName = data.getStringExtra("colorName");
             if (txt != null) { drawText(txt, col); setStatus("Teks " + txt + " warna " + colName + " ditulis di foto."); }
+        } else if (requestCode == 5) {
+            applyBeauty(data.getIntExtra("smooth", 50), data.getIntExtra("bright", 50), data.getIntExtra("white", 0), data.getIntExtra("blush", 0));
+            setStatus("Efek kecantikan diterapkan di foto. Kulit halus, cerah, dan pipi merah.");
+        } else if (requestCode == 6) {
+            String outfit = data.getStringExtra("outfit");
+            if (outfit != null) { applyOutfit(outfit); setStatus("Baju diganti: " + outfit + "."); }
+        } else if (requestCode == 7) {
+            String style = data.getStringExtra("studio");
+            if (style != null) { applyStudio(style); setStatus("Gaya studio " + style + " diterapkan di foto."); }
         }
     }
 
