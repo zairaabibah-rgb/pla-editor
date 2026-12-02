@@ -9,6 +9,7 @@
     <TextView android:id="@+id/overlayText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PLA Editor" android:visibility="gone" android:textSize="24sp" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Volume video" />
     <SeekBar android:id="@+id/volumeBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" />
+    <Button android:id="@+id/pickBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Berkas Video" />
     <Button android:id="@+id/playBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Video" />
     <Button android:id="@+id/trimMenuBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Potong Video" />
     <Button android:id="@+id/rotateBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Video" />
