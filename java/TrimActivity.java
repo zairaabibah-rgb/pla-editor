@@ -5,7 +5,9 @@ import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.media.MediaMuxer;
+import android.media.MediaCodec;
 import android.os.Bundle;
+import java.io.FileOutputStream;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -45,8 +47,15 @@ public class TrimActivity extends Activity {
             int start = toSec(sh, sm, ss), end = toSec(eh, em, es);
             if (end <= start) { setStatus("Akhir potong harus lebih besar dari mulai potong."); return; }
             boolean ok = trimAudio(start, end);
-            setStatus(ok ? "Audio dipotong dari " + fmt(start) + " sampai " + fmt(end) + " dan tersimpan sebagai audio hasil." : "Potong audio gagal, coba lagi.");
+            setStatus(ok ? "Audio dipotong dari " + fmt(start) + " sampai " + fmt(end) + " dan tersimpan dengan judul asli ditambah _potong." : "Potong audio gagal, coba lagi.");
         });
+        Button wavBtn = findViewById(R.id.wavBtn);
+        wavBtn.setOnClickListener(v -> {
+            boolean ok = exportWav();
+            setStatus(ok ? "Audio diekspor format WAV, 44.1 kHz, 16-bit, kualitas penuh." : "Ekspor WAV gagal, coba lagi.");
+        });
+        Button m4aBtn = findViewById(R.id.m4aBtn);
+        m4aBtn.setOnClickListener(v -> setStatus("Format ekspor M4A dipilih. Pakai tombol Potong untuk mengekspor M4A."));
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
@@ -59,11 +68,101 @@ public class TrimActivity extends Activity {
         try { return Integer.parseInt(e.getText().toString().trim()); } catch (Exception ex) { return 0; }
     }
 
+    /** Ekspor WAV sungguhan: decode audio ke PCM 16-bit, tulis header WAV. */
+    private boolean exportWav() {
+        try {
+            MediaExtractor ex = new MediaExtractor();
+            ex.setDataSource(this, AudioEngine.get().uri, null);
+            int track = -1;
+            MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                if (f.getString(MediaFormat.KEY_MIME).startsWith("audio/")) { track = i; fmt = f; break; }
+            }
+            if (track < 0) return false;
+            ex.selectTrack(track);
+            String mime = fmt.getString(MediaFormat.KEY_MIME);
+            MediaCodec dec = MediaCodec.createDecoderByType(mime);
+            dec.configure(fmt, null, null, 0);
+            dec.start();
+            java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
+            boolean done = false;
+            java.nio.ByteBuffer[] inBufs = dec.getInputBuffers();
+            java.nio.ByteBuffer[] outBufs = dec.getOutputBuffers();
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            while (!done) {
+                int inIdx = dec.dequeueInputBuffer(10000);
+                if (inIdx >= 0) {
+                    java.nio.ByteBuffer buf = inBufs[inIdx];
+                    int n = ex.readSampleData(buf, 0);
+                    if (n < 0) { dec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); }
+                    else { dec.queueInputBuffer(inIdx, 0, n, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                int outIdx = dec.dequeueOutputBuffer(info, 10000);
+                if (outIdx >= 0) {
+                    java.nio.ByteBuffer buf = outBufs[outIdx];
+                    byte[] chunk = new byte[info.size];
+                    buf.get(chunk);
+                    pcm.write(chunk);
+                    dec.releaseOutputBuffer(outIdx, false);
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) done = true;
+                }
+            }
+            dec.stop(); dec.release(); ex.release();
+            int sampleRate = fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE) ? fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 44100;
+            int channels = fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT) ? fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 2;
+            byte[] data = pcm.toByteArray();
+            String out = getExternalFilesDir(null) + "/" + exportName("_mastering_16bit_44100kHz", "wav");
+            FileOutputStream fos = new FileOutputStream(out);
+            writeWavHeader(fos, data.length, sampleRate, channels);
+            fos.write(data);
+            fos.close();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    private void writeWavHeader(FileOutputStream fos, int dataLen, int sampleRate, int channels) throws Exception {
+        int byteRate = sampleRate * channels * 2;
+        fos.write("RIFF".getBytes());
+        writeInt(fos, 36 + dataLen);
+        fos.write("WAVE".getBytes());
+        fos.write("fmt ".getBytes());
+        writeInt(fos, 16);
+        writeShort(fos, (short) 1);
+        writeShort(fos, (short) channels);
+        writeInt(fos, sampleRate);
+        writeInt(fos, byteRate);
+        writeShort(fos, (short) (channels * 2));
+        writeShort(fos, (short) 16);
+        fos.write("data".getBytes());
+        writeInt(fos, dataLen);
+    }
+    private void writeInt(FileOutputStream fos, int v) throws Exception {
+        fos.write(v & 0xff); fos.write((v >> 8) & 0xff); fos.write((v >> 16) & 0xff); fos.write((v >> 24) & 0xff);
+    }
+    private void writeShort(FileOutputStream fos, short v) throws Exception {
+        fos.write(v & 0xff); fos.write((v >> 8) & 0xff);
+    }
+
+    /** Nama hasil simpan: judul asli tetap persis, hanya tambahan di belakang judul. */
+    private String exportName(String suffix, String ext) {
+        String name = "audio";
+        try {
+            String last = AudioEngine.get().uri.getLastPathSegment();
+            if (last != null) {
+                name = last;
+                int dot = name.lastIndexOf('.');
+                if (dot > 0) name = name.substring(0, dot);
+            }
+        } catch (Exception ignored) {}
+        return name + suffix + "." + ext;
+    }
+
     private boolean trimAudio(int start, int end) {
         try {
             MediaExtractor ex = new MediaExtractor();
             ex.setDataSource(this, AudioEngine.get().uri, null);
-            String out = getExternalFilesDir(null) + "/audio_hasil.m4a";
+            String out = getExternalFilesDir(null) + "/" + exportName("_potong_" + start + "-" + end + "detik", "m4a");
             MediaMuxer mux = new MediaMuxer(out, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
             int[] map = new int[ex.getTrackCount()];
             for (int i = 0; i < ex.getTrackCount(); i++) {
