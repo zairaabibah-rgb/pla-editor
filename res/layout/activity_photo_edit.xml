@@ -43,6 +43,9 @@
     <Button android:id="@+id/stickerHeartBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Hati" />
     <Button android:id="@+id/stickerSmileBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Senyum" />
     <Button android:id="@+id/stickerFireBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Api" />
+    <Button android:id="@+id/stickerListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Stiker (200)" />
+    <Button android:id="@+id/filterListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Filter" />
+    <Button android:id="@+id/writeTextBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tulis Teks di Foto" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Foto" />
 </LinearLayout>
 </ScrollView>
