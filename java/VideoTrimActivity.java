@@ -33,6 +33,8 @@ public class VideoTrimActivity extends Activity {
         });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
+        findViewById(R.id.wavBtn).setVisibility(android.view.View.GONE);
+        findViewById(R.id.m4aBtn).setVisibility(android.view.View.GONE);
         Button playBtn = findViewById(R.id.playBtn);
         playBtn.setVisibility(android.view.View.GONE);
     }
