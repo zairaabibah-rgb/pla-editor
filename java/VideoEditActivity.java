@@ -38,8 +38,18 @@ public class VideoEditActivity extends Activity {
         overlayText = findViewById(R.id.overlayText);
         videoView = findViewById(R.id.videoView);
         videoView.setOnPreparedListener(mp -> { mediaPlayer = mp; applySpeed(); applyVolume(); });
-        videoView.setVideoURI(fileUri);
-        setStatus("Video dibuka. Ketuk tombol Putar untuk mendengar dan melihat video.");
+        if (fileUri != null) {
+            videoView.setVideoURI(fileUri);
+            setStatus("Video dibuka. Ketuk tombol Putar untuk mendengar dan melihat video.");
+        } else {
+            setStatus("Menu edit video. Ketuk Pilih Berkas Video dulu, baru mengedit.");
+        }
+        Button pickBtn = findViewById(R.id.pickBtn);
+        pickBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("video/*");
+            startActivityForResult(intent, 1);
+        });
 
         SeekBar volBar = findViewById(R.id.volumeBar);
         volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -118,6 +128,16 @@ public class VideoEditActivity extends Activity {
             mux.stop(); mux.release(); ex.release();
             return true;
         } catch (Exception e) { return false; }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && data != null) {
+            fileUri = data.getData();
+            videoView.setVideoURI(fileUri);
+            setStatus("Video dipilih. Sekarang bisa diedit.");
+        }
     }
 
     private void addButton(int id, String label, Runnable action) {
