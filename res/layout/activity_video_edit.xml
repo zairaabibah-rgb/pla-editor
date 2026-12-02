@@ -18,6 +18,15 @@
     <Button android:id="@+id/darkBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Layar Gelap / Terang" />
     <Button android:id="@+id/textBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tambah Teks" />
     <Button android:id="@+id/extractBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ambil Audio" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kualitas video" android:textSize="18sp" />
+    <Button android:id="@+id/quality720Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kualitas 720p" />
+    <Button android:id="@+id/quality1080Btn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kualitas 1080p" />
+    <Button android:id="@+id/quality4kBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kualitas 4K" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Stiker dan filter video" android:textSize="18sp" />
+    <Button android:id="@+id/stickerStarBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Bintang Video" />
+    <Button android:id="@+id/stickerHeartBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stiker Hati Video" />
+    <Button android:id="@+id/filterVividBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Vivid Video" />
+    <Button android:id="@+id/filterWarmBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Filter Hangat Video" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Video" />
 </LinearLayout>
 </ScrollView>
