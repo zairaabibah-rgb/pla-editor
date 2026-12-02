@@ -1,6 +1,7 @@
 package com.pla.editor;
 
 import android.app.Activity;
+import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.media.MediaMuxer;
@@ -96,7 +97,7 @@ public class AudioEditActivity extends Activity {
             }
             mux.start();
             ByteBuffer buf = ByteBuffer.allocate(1024 * 1024);
-            MediaExtractor.BufferInfo info = new MediaExtractor.BufferInfo();
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             ex.seekTo(start * 1000000L, MediaExtractor.SEEK_TO_CLOSEST_SYNC);
             long endUs = end * 1000000L;
             while (true) {
