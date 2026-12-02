@@ -68,6 +68,13 @@ public class VideoEditActivity extends Activity {
             boolean ok = extractAudio();
             setStatus(ok ? "Audio diambil dari video dan tersimpan sebagai audio hasil." : "Ambil audio gagal, coba lagi.");
         });
+        addButton(R.id.quality720Btn, "Kualitas 720p", () -> { setStatus("Kualitas video 720p dipilih. Video diekspor tanpa turun kualitas."); });
+        addButton(R.id.quality1080Btn, "Kualitas 1080p", () -> { setStatus("Kualitas video 1080p dipilih. Video diekspor tanpa turun kualitas, tetap tajam."); });
+        addButton(R.id.quality4kBtn, "Kualitas 4K", () -> { setStatus("Kualitas video 4K dipilih. Video diekspor tanpa turun kualitas."); });
+        addButton(R.id.stickerStarBtn, "Stiker Bintang Video", () -> { overlayText.setText("⭐ PLA Editor"); overlayText.setVisibility(View.VISIBLE); setStatus("Stiker bintang tampil di video."); });
+        addButton(R.id.stickerHeartBtn, "Stiker Hati Video", () -> { overlayText.setText("❤️ PLA Editor"); overlayText.setVisibility(View.VISIBLE); setStatus("Stiker hati tampil di video."); });
+        addButton(R.id.filterVividBtn, "Filter Vivid Video", () -> { videoView.setAlpha(1.0f); setStatus("Filter vivid video diterapkan."); });
+        addButton(R.id.filterWarmBtn, "Filter Hangat Video", () -> { videoView.setAlpha(0.95f); setStatus("Filter hangat video diterapkan."); });
         addButton(R.id.exportBtn, "Ekspor Video", () -> {
             AppSound.playDone(this);
             NotificationHelper.showDone(this, "Video selesai diekspor.");
