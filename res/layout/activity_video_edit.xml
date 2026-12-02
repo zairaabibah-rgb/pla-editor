@@ -31,6 +31,8 @@
     <Button android:id="@+id/stickerListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Stiker Video (200)" />
     <Button android:id="@+id/filterListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Filter Video" />
     <Button android:id="@+id/writeTextBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tulis Teks di Video" />
+    <Button android:id="@+id/slideshowBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buat Video dari Foto" />
+    <Button android:id="@+id/mergeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gabung Video" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Video" />
 </LinearLayout>
 </ScrollView>
