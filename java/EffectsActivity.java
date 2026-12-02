@@ -36,7 +36,7 @@ public class EffectsActivity extends Activity {
         addBtn(R.id.echoBtn, () -> { if (eng.reverb != null) eng.reverb.setPreset(PresetReverb.PRESET_LARGEHALL); setStatus("Gema besar diterapkan."); });
         addBtn(R.id.reverbBtn, () -> { if (eng.reverb != null) eng.reverb.setPreset(PresetReverb.PRESET_SMALLROOM); setStatus("Reverb ruangan kecil diterapkan."); });
         addBtn(R.id.aiBtn, () -> { eng.setEqBand(2, (short) 1000); eng.setEqBand(3, (short) 1000); eng.setLoudness(500); setStatus("AI lokal memperbaiki suara. Vokal dinaikkan dan suara dikeraskan."); });
-        addBtn(R.id.mixBtn, () -> { Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.setType("audio/*"); startActivityForResult(i, 2); setStatus("Pilih berkas kedua untuk dicampur."); });
+        addBtn(R.id.mixBtn, () -> { startActivity(new Intent(this, MixActivity.class)); setStatus("Buka layar campur audio. Pilih dulu mau campur berapa audio."); });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
