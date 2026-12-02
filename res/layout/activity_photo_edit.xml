@@ -8,6 +8,7 @@
     <ImageView android:id="@+id/photoView" android:layout_width="match_parent" android:layout_height="300dp" android:contentDescription="Foto yang sedang diedit" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kecerahan" />
     <SeekBar android:id="@+id/brightBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="100" />
+    <Button android:id="@+id/pickBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Berkas Foto" />
     <Button android:id="@+id/cropBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Potong Foto" />
     <Button android:id="@+id/rotateBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Putar Foto" />
     <Button android:id="@+id/flipBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Balik Foto" />
