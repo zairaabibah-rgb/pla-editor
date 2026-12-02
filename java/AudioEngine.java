@@ -134,6 +134,178 @@ public class AudioEngine {
         } catch (Exception e) { return false; }
     }
 
+    /** Decode audio jadi PCM 16-bit. Dipakai ekspor format dan pembersih jejak AI. */
+    public static class PcmData {
+        public byte[] data;
+        public int sampleRate, channels;
+    }
+
+    public static PcmData decodePcm16(Context ctx, android.net.Uri src) {
+        MediaExtractor ex = null;
+        MediaCodec dec = null;
+        try {
+            ex = new MediaExtractor();
+            ex.setDataSource(ctx, src, null);
+            int track = -1;
+            MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                String mime = f.getString(MediaFormat.KEY_MIME);
+                if (mime != null && mime.startsWith("audio/")) { track = i; fmt = f; break; }
+            }
+            if (track < 0) return null;
+            ex.selectTrack(track);
+            dec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME));
+            dec.configure(fmt, null, null, 0);
+            dec.start();
+            MediaFormat outFmt = dec.getOutputFormat();
+            int channels = outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT) ? outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 2;
+            int sampleRate = outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE) ? outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 44100;
+            int enc = outFmt.containsKey(MediaFormat.KEY_PCM_ENCODING) ? outFmt.getInteger(MediaFormat.KEY_PCM_ENCODING) : 2;
+            boolean isFloat = enc == 4;
+            java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+            boolean done = false, inputEos = false;
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            int guard = 0;
+            while (!done && guard++ < 200000) {
+                if (!inputEos) {
+                    int inIdx = dec.dequeueInputBuffer(10000);
+                    if (inIdx >= 0) {
+                        java.nio.ByteBuffer buf = dec.getInputBuffer(inIdx);
+                        if (buf == null) { dec.queueInputBuffer(inIdx, 0, 0, 0, 0); continue; }
+                        int n = ex.readSampleData(buf, 0);
+                        if (n < 0) { dec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inputEos = true; }
+                        else { dec.queueInputBuffer(inIdx, 0, n, ex.getSampleTime(), 0); ex.advance(); }
+                    }
+                }
+                int outIdx = dec.dequeueOutputBuffer(info, 10000);
+                if (outIdx >= 0) {
+                    java.nio.ByteBuffer buf = dec.getOutputBuffer(outIdx);
+                    if (buf != null && info.size > 0) {
+                        byte[] chunk = new byte[info.size];
+                        buf.get(chunk);
+                        raw.write(chunk);
+                    }
+                    dec.releaseOutputBuffer(outIdx, false);
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) done = true;
+                }
+            }
+            byte[] rawData = raw.toByteArray();
+            if (rawData.length == 0) return null;
+            PcmData pcm = new PcmData();
+            pcm.sampleRate = sampleRate;
+            pcm.channels = channels;
+            if (isFloat) {
+                int frames = rawData.length / (4 * channels);
+                pcm.data = new byte[frames * channels * 2];
+                for (int i = 0; i < frames * channels; i++) {
+                    int bits = (rawData[i * 4] & 0xff) | ((rawData[i * 4 + 1] & 0xff) << 8) | ((rawData[i * 4 + 2] & 0xff) << 16) | (rawData[i * 4 + 3] << 24);
+                    float f = Float.intBitsToFloat(bits);
+                    if (f > 1) f = 1; if (f < -1) f = -1;
+                    short s = (short) (f * 32767);
+                    pcm.data[i * 2] = (byte) (s & 0xff);
+                    pcm.data[i * 2 + 1] = (byte) ((s >> 8) & 0xff);
+                }
+            } else {
+                pcm.data = rawData;
+            }
+            return pcm;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            try { if (dec != null) { dec.stop(); dec.release(); } } catch (Exception ignored) {}
+            try { if (ex != null) ex.release(); } catch (Exception ignored) {}
+        }
+    }
+
+    /** Ekspor format lengkap: WAV, MP3 (32-320 kbps), M4A/AAC (32-320 kbps), FLAC.
+     * Judul asli tetap, hanya tambahan di belakang. MP3 ditulis mentah, M4A lewat muxer. */
+    public String exportFormat(Context ctx, String format, int bitrateKbps) {
+        try {
+            PcmData pcm = decodePcm16(ctx, uri);
+            if (pcm == null) return "Ekspor gagal: audio tidak bisa dibaca. Coba MP3, M4A, atau WAV.";
+            String suffix = "_" + format.toLowerCase() + (format.equals("WAV") || format.equals("FLAC") ? "" : "_" + bitrateKbps + "kbps");
+            String ext = format.toLowerCase().replace("m4a", "m4a");
+            String out = ctx.getExternalFilesDir(null) + "/" + exportName(suffix, ext);
+            if (format.equals("WAV")) {
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                writeWavHeader(fos, pcm.data.length, pcm.sampleRate, pcm.channels);
+                fos.write(pcm.data);
+                fos.close();
+                return "Audio diekspor WAV, 44.1 kHz 16-bit, judul asli ditambah " + suffix + ".";
+            }
+            String mime = format.equals("MP3") ? "audio/mpeg" : format.equals("M4A") ? "audio/mp4a-latm" : "audio/flac";
+            MediaCodec encCodec;
+            try {
+                encCodec = MediaCodec.createEncoderByType(mime);
+            } catch (Exception e) {
+                return "Ekspor " + format + " gagal: HP ini tidak punya encoder " + format + ". Pakai M4A atau WAV.";
+            }
+            MediaFormat ef = MediaFormat.createAudioFormat(mime, pcm.sampleRate, pcm.channels);
+            if (!format.equals("FLAC")) ef.setInteger(MediaFormat.KEY_BIT_RATE, bitrateKbps * 1000);
+            if (format.equals("M4A")) ef.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+            encCodec.configure(ef, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            encCodec.start();
+            android.media.MediaMuxer muxer = null;
+            java.io.FileOutputStream rawOut = null;
+            int trackIdx = -1;
+            if (format.equals("M4A")) muxer = new android.media.MediaMuxer(out, android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            else rawOut = new java.io.FileOutputStream(out);
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            int offset = 0;
+            int frameBytes = pcm.channels * 2 * 1024;
+            boolean inputDone = false;
+            long ptsUs = 0;
+            int guard = 0;
+            while (guard++ < 100000) {
+                if (!inputDone) {
+                    int inIdx = encCodec.dequeueInputBuffer(10000);
+                    if (inIdx >= 0) {
+                        java.nio.ByteBuffer buf = encCodec.getInputBuffer(inIdx);
+                        int n = Math.min(frameBytes, pcm.data.length - offset);
+                        if (n <= 0) {
+                            encCodec.queueInputBuffer(inIdx, 0, 0, ptsUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                            inputDone = true;
+                        } else {
+                            buf.clear();
+                            buf.put(pcm.data, offset, n);
+                            encCodec.queueInputBuffer(inIdx, 0, n, ptsUs, 0);
+                            offset += n;
+                            ptsUs += (long) (n * 1000000.0 / (pcm.channels * 2 * pcm.sampleRate));
+                        }
+                    }
+                }
+                int outIdx = encCodec.dequeueOutputBuffer(info, 10000);
+                if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    if (muxer != null) { trackIdx = muxer.addTrack(encCodec.getOutputFormat()); muxer.start(); }
+                } else if (outIdx >= 0) {
+                    java.nio.ByteBuffer buf = encCodec.getOutputBuffer(outIdx);
+                    if (info.size > 0 && (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        if (muxer != null) {
+                            buf.position(info.offset);
+                            buf.limit(info.offset + info.size);
+                            muxer.writeSampleData(trackIdx, buf, info);
+                        } else {
+                            byte[] chunk = new byte[info.size];
+                            buf.position(info.offset);
+                            buf.get(chunk);
+                            rawOut.write(chunk);
+                        }
+                    }
+                    encCodec.releaseOutputBuffer(outIdx, false);
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break;
+                }
+            }
+            encCodec.stop();
+            encCodec.release();
+            if (muxer != null) { muxer.stop(); muxer.release(); }
+            if (rawOut != null) rawOut.close();
+            return "Audio diekspor " + format + (format.equals("FLAC") ? " tanpa rugi kualitas" : " " + bitrateKbps + " kbps") + ", judul asli ditambah " + suffix + ".";
+        } catch (Exception e) {
+            return "Ekspor gagal: " + (e.getMessage() != null ? e.getMessage() : "kesalahan tidak diketahui") + ".";
+        }
+    }
+
     public static void writeWavHeader(FileOutputStream fos, int dataLen, int sampleRate, int channels) throws Exception {
         int byteRate = sampleRate * channels * 2;
         fos.write("RIFF".getBytes());
