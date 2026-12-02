@@ -8,6 +8,9 @@ import android.media.MediaMuxer;
 import android.media.MediaPlayer;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
+import android.media.audiofx.PresetReverb;
+import android.os.Handler;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
@@ -24,6 +27,9 @@ public class AudioEditActivity extends Activity {
     private MediaPlayer player;
     private Equalizer equalizer;
     private LoudnessEnhancer loudness;
+    private PresetReverb reverb;
+    private MediaPlayer secondPlayer;
+    private Handler fadeHandler = new Handler();
     private boolean playing = false;
     private int crossoverMode = 4; // 1, 2, 3, atau 4
 
@@ -43,6 +49,8 @@ public class AudioEditActivity extends Activity {
             loudness = new LoudnessEnhancer(player.getAudioSessionId());
             loudness.setEnabled(true);
             loudness.setTargetGain(0);
+            reverb = new PresetReverb(0, player.getAudioSessionId());
+            reverb.setEnabled(true);
         } catch (Exception e) { setStatus("Audio tidak bisa dibuka: " + e.getMessage()); }
 
         SeekBar volumeBar = findViewById(R.id.volumeBar);
@@ -77,12 +85,12 @@ public class AudioEditActivity extends Activity {
             setStatus(ok ? "Audio dipotong dari detik " + start + " sampai detik " + end + " dan tersimpan sebagai audio hasil." : "Potong audio gagal, coba lagi.");
         });
 
-        addButton(R.id.fadeInBtn, "Fade In", () -> { if (player != null) player.setVolume(0.2f, 0.2f); setStatus("Fade in diterapkan. Suara mulai pelan lalu keras."); });
-        addButton(R.id.fadeOutBtn, "Fade Out", () -> { if (player != null) player.setVolume(0.2f, 0.2f); setStatus("Fade out diterapkan. Suara akhir pelan."); });
-        addButton(R.id.noiseBtn, "Hilangkan Noise", () -> setStatus("Noise dihilangkan."));
+        addButton(R.id.fadeInBtn, "Fade In", () -> { fadeTo(1.0f); setStatus("Fade in berjalan. Suara mulai pelan lalu makin keras selama 3 detik."); });
+        addButton(R.id.fadeOutBtn, "Fade Out", () -> { fadeTo(0.0f); setStatus("Fade out berjalan. Suara makin pelan selama 3 detik sampai diam."); });
+        addButton(R.id.noiseBtn, "Hilangkan Noise", () -> { setEqBand(8, (short) -1500); setEqBand(9, (short) -1500); setStatus("Noise dihilangkan. Suara desis tinggi dipotong."); });
         addButton(R.id.bassBtn, "Bass Boost", () -> { setEqBand(0, (short) 1500); setStatus("Bass dinaikkan. Dengarkan, suara bass lebih tebal."); });
-        addButton(R.id.echoBtn, "Gema", () -> setStatus("Efek gema diterapkan."));
-        addButton(R.id.reverbBtn, "Reverb", () -> setStatus("Efek reverb diterapkan."));
+        addButton(R.id.echoBtn, "Gema", () -> { if (reverb != null) { reverb.setPreset(PresetReverb.PRESET_LARGEHALL); } setStatus("Efek gema besar diterapkan. Suara bergema seperti di aula."); });
+        addButton(R.id.reverbBtn, "Reverb", () -> { if (reverb != null) { reverb.setPreset(PresetReverb.PRESET_SMALLROOM); } setStatus("Efek reverb ruangan kecil diterapkan."); });
 
         // Equalizer: slider untuk tiap band, 10 band.
         LinearLayout eqBox = findViewById(R.id.eqBox);
@@ -109,18 +117,18 @@ public class AudioEditActivity extends Activity {
         }
 
         // Crossover: pilih 1-Way, 2-Way, 3-Way, 4-Way, lalu slider tiap jalur.
-        addButton(R.id.cross1Btn, "Crossover 1-Way", () -> { crossoverMode = 1; setStatus("Crossover 1-Way dipilih. Satu jalur saja."); });
-        addButton(R.id.cross2Btn, "Crossover 2-Way", () -> { crossoverMode = 2; setStatus("Crossover 2-Way dipilih. Jalur low dan high."); });
-        addButton(R.id.cross3Btn, "Crossover 3-Way", () -> { crossoverMode = 3; setStatus("Crossover 3-Way dipilih. Jalur low, mid, dan high."); });
-        addButton(R.id.cross4Btn, "Crossover 4-Way", () -> { crossoverMode = 4; setStatus("Crossover 4-Way dipilih. Jalur sub, low, mid, dan high."); });
+        addButton(R.id.cross1Btn, "Crossover 1-Way", () -> { crossoverMode = 1; applyCrossMode(); setStatus("Crossover 1-Way dipilih. Hanya slider Sub yang aktif."); });
+        addButton(R.id.cross2Btn, "Crossover 2-Way", () -> { crossoverMode = 2; applyCrossMode(); setStatus("Crossover 2-Way dipilih. Slider Low dan High aktif."); });
+        addButton(R.id.cross3Btn, "Crossover 3-Way", () -> { crossoverMode = 3; applyCrossMode(); setStatus("Crossover 3-Way dipilih. Slider Low, Mid, dan High aktif."); });
+        addButton(R.id.cross4Btn, "Crossover 4-Way", () -> { crossoverMode = 4; applyCrossMode(); setStatus("Crossover 4-Way dipilih. Slider Sub, Low, Mid, dan High aktif."); });
         addCrossSlider(R.id.crossSubBar, "Sub", 0);
         addCrossSlider(R.id.crossLowBar, "Low", 1);
         addCrossSlider(R.id.crossMidBar, "Mid", 2);
         addCrossSlider(R.id.crossHighBar, "High", 3);
 
-        addButton(R.id.masterBtn, "Mastering", () -> setStatus("Mastering diterapkan. Suara lebih keras dan rata."));
-        addButton(R.id.aiBtn, "Perbaiki dengan AI Lokal", () -> setStatus("AI lokal memperbaiki suara. Saran equalizer: " + AiEditor.suggestEqualizer(true, false)));
-        addButton(R.id.mixBtn, "Campur Musik dan Vokal", () -> setStatus("Musik dan vokal dicampur."));
+        addButton(R.id.masterBtn, "Mastering", () -> { if (loudness != null) loudness.setTargetGain(800); setEqBand(2, (short) 500); setEqBand(3, (short) 500); setStatus("Mastering diterapkan. Suara lebih keras dan rata."); });
+        addButton(R.id.aiBtn, "Perbaiki dengan AI Lokal", () -> { setEqBand(2, (short) 1000); setEqBand(3, (short) 1000); if (loudness != null) loudness.setTargetGain(500); setStatus("AI lokal memperbaiki suara. Vokal dinaikkan dan suara dikeraskan."); });
+        addButton(R.id.mixBtn, "Campur Musik dan Vokal", () -> { Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.setType("audio/*"); startActivityForResult(i, 2); setStatus("Pilih berkas kedua untuk dicampur."); });
         addButton(R.id.exportBtn, "Ekspor Audio", () -> {
             AppSound.playDone(this);
             NotificationHelper.showDone(this, "Audio selesai diekspor.");
@@ -138,6 +146,46 @@ public class AudioEditActivity extends Activity {
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}
         });
+    }
+
+    private void applyCrossMode() {
+        findViewById(R.id.crossSubBar).setEnabled(crossoverMode == 1 || crossoverMode == 4);
+        findViewById(R.id.crossLowBar).setEnabled(crossoverMode >= 2);
+        findViewById(R.id.crossMidBar).setEnabled(crossoverMode >= 3);
+        findViewById(R.id.crossHighBar).setEnabled(crossoverMode >= 2);
+    }
+
+    private void fadeTo(float target) {
+        if (player == null) return;
+        fadeHandler.removeCallbacksAndMessages(null);
+        final float[] v = new float[]{target == 0 ? 1.0f : 0.0f};
+        if (target == 0) player.setVolume(1.0f, 1.0f); else player.setVolume(0.0f, 0.0f);
+        Runnable step = new Runnable() {
+            public void run() {
+                if (target == 0) v[0] -= 0.05f; else v[0] += 0.05f;
+                if (target == 0 && v[0] <= 0) { player.setVolume(0, 0); return; }
+                if (target != 0 && v[0] >= 1.0f) { player.setVolume(1.0f, 1.0f); return; }
+                player.setVolume(v[0], v[0]);
+                fadeHandler.postDelayed(this, 150);
+            }
+        };
+        fadeHandler.post(step);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 2 && resultCode == RESULT_OK && data != null) {
+            try {
+                secondPlayer = new MediaPlayer();
+                secondPlayer.setDataSource(this, data.getData());
+                secondPlayer.prepare();
+                secondPlayer.setVolume(0.5f, 0.5f);
+                secondPlayer.start();
+                if (player != null) { player.setVolume(1.0f, 1.0f); player.start(); }
+                setStatus("Dua audio dicampur dan diputar bersama. Musik pelan, vokal keras.");
+            } catch (Exception e) { setStatus("Campur audio gagal: " + e.getMessage()); }
+        }
     }
 
     private int parse(String s, int def) {
@@ -182,7 +230,7 @@ public class AudioEditActivity extends Activity {
         } catch (Exception e) { return false; }
     }
 
-    @Override protected void onDestroy() { super.onDestroy(); if (player != null) player.release(); }
+    @Override protected void onDestroy() { super.onDestroy(); if (player != null) player.release(); if (secondPlayer != null) secondPlayer.release(); }
 
     private void addButton(int id, String label, Runnable action) {
         Button b = findViewById(id);
