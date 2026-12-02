@@ -34,5 +34,6 @@
         <activity android:name=".SlideshowActivity" android:exported="false" />
         <activity android:name=".MergeActivity" android:exported="false" />
         <activity android:name=".VocalActivity" android:exported="false" />
+        <activity android:name=".ExportActivity" android:exported="false" />
     </application>
 </manifest>
