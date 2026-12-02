@@ -25,5 +25,8 @@
         <activity android:name=".PresetActivity" android:exported="false" />
         <activity android:name=".StereoActivity" android:exported="false" />
         <activity android:name=".ReverbActivity" android:exported="false" />
+        <activity android:name=".StickerActivity" android:exported="false" />
+        <activity android:name=".FilterActivity" android:exported="false" />
+        <activity android:name=".TextActivity" android:exported="false" />
     </application>
 </manifest>
