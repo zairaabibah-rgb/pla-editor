@@ -23,7 +23,7 @@ import ai.onnxruntime.OrtSession;
 
 /** AI SUNGGUHAN pisah vokal dan musik: HT-Demucs, model neural network yang berjalan di HP.
  * Tanpa kode API, tanpa server, tanpa kunci. Model diunduh sekali saja dari Hugging Face
- * (berkas publik, gratis, 166 MB), lalu tersimpan di HP dan dipakai tanpa internet.
+ * (berkas publik, gratis, 316 MB), lalu tersimpan di HP dan dipakai tanpa internet.
  * Cara kerja: lagu dipotong jadi potongan 7,8 detik, tiap potongan diproses model AI,
  * hasilnya 4 jalur (drum, bass, lain-lain, vokal). Vokal diambil jalur vokal, musik
  * tanpa vokal = drum + bass + lain-lain. Berfungsi untuk lagu stereo MAUPUN mono.
@@ -32,8 +32,8 @@ import ai.onnxruntime.OrtSession;
 public class VocalActivity extends Activity {
     private TextView statusText;
     private AudioEngine eng;
-    private static final String MODEL_URL = "https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs_fp16weights.onnx";
-    private static final String MODEL_NAME = "htdemucs_fp16weights.onnx";
+    private static final String MODEL_URL = "https://huggingface.co/StemSplitio/htdemucs-ft-vocals-onnx/resolve/main/htdemucs_ft_vocals.onnx";
+    private static final String MODEL_NAME = "htdemucs_ft_vocals.onnx";
     private static final int N = 343980; // 7,8 detik x 44100
     private static final int OVERLAP = N / 4;
 
@@ -59,7 +59,7 @@ public class VocalActivity extends Activity {
         Button analyzeBtn = findViewById(R.id.analyzeBtn);
         analyzeBtn.setText("Unduh Model AI (Sekali Saja)");
         analyzeBtn.setOnClickListener(v -> {
-            setStatus("Mengunduh model AI, 166 MB. Pakai WiFi, jangan tutup aplikasi.");
+            setStatus("Mengunduh model AI kualitas terbaik, 316 MB. Pakai WiFi, jangan tutup aplikasi.");
             new Thread(() -> {
                 String msg = downloadModel();
                 runOnUiThread(() -> setStatus(msg));
@@ -277,7 +277,7 @@ public class VocalActivity extends Activity {
                         for (int i = 0; i < clen; i++) {
                             float w = window[i];
                             float v = s[(3 * 2 + ch) * N + i];
-                            float m = s[(0 * 2 + ch) * N + i] + s[(1 * 2 + ch) * N + i] + s[(2 * 2 + ch) * N + i];
+                            float m = mix[ch][start + i] - v;
                             vocalOut[ch][start + i] += v * w;
                             musicOut[ch][start + i] += m * w;
                             if (ch == 0) weight[start + i] += w;
@@ -306,7 +306,7 @@ public class VocalActivity extends Activity {
             AudioEngine.writeWavHeader(fos, wav.length, 44100, 2);
             fos.write(wav);
             fos.close();
-            return vocal ? "Vokal selesai dipisah dengan AI sungguhan (HT-Demucs), tersimpan dengan judul asli ditambah _vokal_ai. Suara tetap bagus, bukan trik tengah-kiri-kanan."
+            return vocal ? "Vokal selesai dipisah dengan AI sungguhan (HT-Demucs FT, kualitas vokal terbaik), tersimpan dengan judul asli ditambah _vokal_ai. Suara tetap bagus, bukan trik tengah-kiri-kanan."
                     : "Musik tanpa vokal selesai dipisah dengan AI sungguhan (HT-Demucs), tersimpan dengan judul asli ditambah _musik_tanpa_vokal_ai. Suara tetap bagus.";
         } catch (OutOfMemoryError e) {
             return "Pisah gagal: memori HP tidak cukup untuk model AI ini. Coba lagu yang lebih pendek.";
