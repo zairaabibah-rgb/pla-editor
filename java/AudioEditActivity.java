@@ -122,7 +122,7 @@ public class AudioEditActivity extends Activity {
         SeekBar bar = findViewById(id);
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
-                setEqBand(band, (short) (p - 50) * 30);
+                setEqBand(band, (short) ((p - 50) * 30));
                 setStatus("Crossover " + crossoverMode + "-Way, jalur " + name + ": " + p + " persen. Suara langsung berubah.");
             }
             public void onStartTrackingTouch(SeekBar s) {}
