@@ -43,6 +43,11 @@ public class EqualizerActivity extends Activity {
             buildSliders(bandCount);
             setStatus("Equalizer direset rata.");
         });
+        Button exportBtn = findViewById(R.id.exportBtn);
+        exportBtn.setOnClickListener(v -> {
+            boolean ok = AudioEngine.get().exportWav(this, "_equalizer_16bit_44100kHz");
+            setStatus(ok ? "Audio diekspor WAV, judul asli ditambah _equalizer_16bit_44100kHz." : "Ekspor gagal, coba lagi.");
+        });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
@@ -80,11 +85,15 @@ public class EqualizerActivity extends Activity {
             label.setText("Band " + (i + 1) + " dari " + count + " — " + freq + " Hz");
             box.addView(label);
             SeekBar bar = new SeekBar(this);
-            bar.setMax(3000); bar.setProgress(1500);
+            bar.setMax(3000);
+            int saved = getSharedPreferences("pla_eq", MODE_PRIVATE).getInt("band_" + realBand, 0);
+            bar.setProgress(1500 + saved);
+            eng.setEqBand(realBand, (short) saved);
             bar.setContentDescription("Slider equalizer band " + (i + 1) + " dari " + count);
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 public void onProgressChanged(SeekBar s, int p, boolean f) {
                     short level = (short) (p - 1500);
+                    getSharedPreferences("pla_eq", MODE_PRIVATE).edit().putInt("band_" + realBand, level).apply();
                     eng.setEqBand(realBand, level);
                     setStatus("Equalizer band " + (slider + 1) + " dari " + bandCount + ": " + level + ". Suara langsung berubah.");
                 }
