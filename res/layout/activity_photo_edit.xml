@@ -46,6 +46,9 @@
     <Button android:id="@+id/stickerListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Stiker (200)" />
     <Button android:id="@+id/filterListBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pilih Filter" />
     <Button android:id="@+id/writeTextBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tulis Teks di Foto" />
+    <Button android:id="@+id/beautyBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Efek Kecantikan" />
+    <Button android:id="@+id/outfitBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ganti Baju" />
+    <Button android:id="@+id/studioBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gaya Studio Foto" />
     <Button android:id="@+id/exportBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ekspor Foto" />
 </LinearLayout>
 </ScrollView>
