@@ -49,6 +49,12 @@ public class VocalActivity extends Activity {
         statusText = findViewById(R.id.statusText);
         eng = AudioEngine.get();
         setStatus("AI sungguhan pisah vokal dan musik (HT-Demucs). Model AI diunduh sekali saja, lalu jalan di HP tanpa internet dan tanpa kode API.");
+        File mf = modelFile();
+        if (mf.exists() && mf.length() > 100_000_000) {
+            setStatus("Model AI sudah ada di HP (" + (mf.length() / 1024 / 1024) + " MB dari 316 MB, 100 persen), siap dipakai. Pilih Pisah Vokal atau Pisah Musik.");
+        } else if (mf.exists()) {
+            setStatus("Model AI baru terunduh sebagian (" + (mf.length() / 1024 / 1024) + " MB dari 316 MB). Ketuk Unduh Model AI untuk melanjutkan, tidak mulai dari nol.");
+        }
 
         Button playBtn = findViewById(R.id.playBtn);
         playBtn.setOnClickListener(v -> {
@@ -97,28 +103,53 @@ public class VocalActivity extends Activity {
         return new File(getExternalFilesDir(null), MODEL_NAME);
     }
 
+    /** Unduh model AI seperti alat download pada umumnya: ada MB dan persennya, ada
+     * notifikasinya, dan kalau batal di tengah jalan, unduhan dilanjutkan dari yang sudah
+     * ada, tidak mulai dari nol. */
     private String downloadModel() {
         try {
             File f = modelFile();
-            if (f.exists() && f.length() > 100_000_000) return "Model AI sudah ada di HP, tidak perlu unduh lagi. Silakan pisah vokal atau musik.";
+            if (f.exists() && f.length() > 300_000_000) {
+                NotificationHelper.showDone(this, "Model AI sudah ada, 100 persen.");
+                return "Model AI sudah ada di HP, tidak perlu unduh lagi. Silakan pisah vokal atau musik.";
+            }
+            long have = f.exists() ? f.length() : 0;
             HttpURLConnection c = (HttpURLConnection) new URL(MODEL_URL).openConnection();
             c.setConnectTimeout(30000);
             c.setReadTimeout(60000);
+            if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
             c.connect();
-            if (c.getResponseCode() != 200) return "Unduh model gagal, kode " + c.getResponseCode() + ". Coba lagi saat ada internet.";
+            int code = c.getResponseCode();
+            if (code != 200 && code != 206) return "Unduh model gagal, kode " + code + ". Coba lagi saat ada internet.";
+            if (code == 200 && have > 0) have = 0; // server tidak dukung lanjutkan, mulai dari nol
             long total = c.getContentLengthLong();
+            long full = have + (total > 0 ? total : 316_446_953L);
             InputStream in = c.getInputStream();
-            FileOutputStream out = new FileOutputStream(f);
+            FileOutputStream out = new FileOutputStream(f, have > 0);
             byte[] buf = new byte[65536];
-            long got = 0;
+            long got = have;
+            long lastReport = 0;
             int n;
-            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n; }
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                got += n;
+                if (got - lastReport > 2_000_000) {
+                    lastReport = got;
+                    int pct = (int) (got * 100 / full);
+                    String msg = "Mengunduh model AI: " + (got / 1024 / 1024) + " MB dari " + (full / 1024 / 1024) + " MB (" + pct + " persen).";
+                    runOnUiThread(() -> setStatus(msg));
+                    NotificationHelper.showProgress(this, "PLA Editor mengunduh model AI", msg, pct, 100);
+                }
+            }
             out.close();
             in.close();
             if (f.length() < 100_000_000) { f.delete(); return "Unduh model tidak lengkap, coba lagi."; }
-            return "Model AI selesai diunduh (" + (f.length() / 1024 / 1024) + " MB) dan tersimpan di HP. Sekarang bisa pisah vokal dan musik tanpa internet.";
+            NotificationHelper.showDone(this, "Model AI selesai diunduh, 100 persen, siap dipakai.");
+            return "Model AI selesai diunduh (" + (f.length() / 1024 / 1024) + " MB dari 316 MB, 100 persen) dan tersimpan di HP. Sekarang bisa pisah vokal dan musik tanpa internet.";
         } catch (Exception e) {
-            return "Unduh model gagal: " + (e.getMessage() != null ? e.getMessage() : "kesalahan tidak diketahui") + ". Coba lagi saat ada internet.";
+            File f = modelFile();
+            String have = f.exists() ? (" Sudah terunduh " + (f.length() / 1024 / 1024) + " MB, nanti dilanjutkan dari situ.") : "";
+            return "Unduh model gagal: " + (e.getMessage() != null ? e.getMessage() : "kesalahan tidak diketahui") + "." + have + " Coba lagi saat ada internet.";
         }
     }
 
@@ -244,18 +275,24 @@ public class VocalActivity extends Activity {
                 else if (i >= N - OVERLAP) window[i] = (float) (N - 1 - i) / OVERLAP;
                 else window[i] = 1f;
             }
-            float[][] vocalOut = new float[2][total];
-            float[][] musicOut = new float[2][total];
+            // Hemat memori: hanya jalur yang dipilih yang diakumulasi (bukan keempat jalur).
+            float[][] chosen = new float[2][total];
             float[] weight = new float[total];
 
             OrtEnvironment env = OrtEnvironment.getEnvironment();
             OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
             opts.setIntraOpNumThreads(2);
+            try { opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT); } catch (Exception ignored) {}
             OrtSession session = env.createSession(model.getAbsolutePath(), opts);
             try {
                 for (int ci = 0; ci < nChunks; ci++) {
                     final int chunkIdx = ci;
-                    runOnUiThread(() -> setStatus("AI memproses potongan " + (chunkIdx + 1) + " dari " + nChunks + ". Jangan tutup aplikasi."));
+                    final int chunkTotal = nChunks;
+                    runOnUiThread(() -> {
+                        String m = "AI memproses potongan " + (chunkIdx + 1) + " dari " + chunkTotal + " (" + ((chunkIdx + 1) * 100 / chunkTotal) + " persen). Jangan tutup aplikasi.";
+                        setStatus(m);
+                        NotificationHelper.showProgress(VocalActivity.this, "PLA Editor memisah audio", m, (chunkIdx + 1) * 100 / chunkTotal, 100);
+                    });
                     int start = ci * stride;
                     int end = Math.min(start + N, total);
                     int clen = end - start;
@@ -277,9 +314,8 @@ public class VocalActivity extends Activity {
                         for (int i = 0; i < clen; i++) {
                             float w = window[i];
                             float v = s[(3 * 2 + ch) * N + i];
-                            float m = mix[ch][start + i] - v;
-                            vocalOut[ch][start + i] += v * w;
-                            musicOut[ch][start + i] += m * w;
+                            float val = vocal ? v : (mix[ch][start + i] - v);
+                            chosen[ch][start + i] += val * w;
                             if (ch == 0) weight[start + i] += w;
                         }
                     }
@@ -287,7 +323,6 @@ public class VocalActivity extends Activity {
             } finally {
                 session.close();
             }
-            float[][] chosen = vocal ? vocalOut : musicOut;
             byte[] wav = new byte[total * 4];
             for (int i = 0; i < total; i++) {
                 float w = Math.max(weight[i], 1e-8f);
@@ -300,6 +335,7 @@ public class VocalActivity extends Activity {
                     wav[pos + 1] = (byte) ((s16 >> 8) & 0xff);
                 }
             }
+            NotificationHelper.showDone(this, "AI selesai memisah audio, 100 persen.");
             String suffix = vocal ? "_vokal_ai" : "_musik_tanpa_vokal_ai";
             String file = getExternalFilesDir(null) + "/" + eng.exportName(suffix, "wav");
             FileOutputStream fos = new FileOutputStream(file);
@@ -309,7 +345,7 @@ public class VocalActivity extends Activity {
             return vocal ? "Vokal selesai dipisah dengan AI sungguhan (HT-Demucs FT, kualitas vokal terbaik), tersimpan dengan judul asli ditambah _vokal_ai. Suara tetap bagus, bukan trik tengah-kiri-kanan."
                     : "Musik tanpa vokal selesai dipisah dengan AI sungguhan (HT-Demucs), tersimpan dengan judul asli ditambah _musik_tanpa_vokal_ai. Suara tetap bagus.";
         } catch (OutOfMemoryError e) {
-            return "Pisah gagal: memori HP tidak cukup untuk model AI ini. Coba lagu yang lebih pendek.";
+            return "Pisah gagal: RAM HP tidak cukup saat model AI bekerja. Ini RAM, bukan tempat simpan — tempat simpan yang lega tidak membantu. Coba lagu yang lebih pendek, di bawah 2 menit.";
         } catch (Exception e) {
             return "Pisah gagal: " + (e.getMessage() != null ? e.getMessage() : "kesalahan tidak diketahui") + ". Coba lagi.";
         }
