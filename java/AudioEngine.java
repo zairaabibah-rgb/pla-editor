@@ -23,8 +23,8 @@ public class AudioEngine {
     public PresetReverb reverb;
     public Virtualizer virtualizer;
     public Uri uri;
-    public float leftVol = 1.0f;
-    public float rightVol = 1.0f;
+    public float leftVol = 0.5f;
+    public float rightVol = 0.5f;
     private Handler panHandler = new Handler();
     private boolean pan8d = false;
     private float panPhase = 0f;
@@ -167,8 +167,9 @@ public class AudioEngine {
     }
     /** Balance stereo: -100 kiri penuh, 0 tengah, +100 kanan penuh. Ini stereo, bukan gema. */
     public void setBalance(int balance) {
-        float l = balance < 0 ? 1.0f : (100 - balance) / 100f;
-        float r = balance > 0 ? 1.0f : (100 + balance) / 100f;
+        // Normal kiri/kanan = 50 (0.5). Balance 0 = 50/50, -100 = kiri penuh 50/0, +100 = 0/50.
+        float l = balance < 0 ? 0.5f : 0.5f * (100 - balance) / 100f;
+        float r = balance > 0 ? 0.5f : 0.5f * (100 + balance) / 100f;
         setChannelVolume(l, r);
     }
     /** 3D: Virtualizer, kekuatan 0-1000. */
