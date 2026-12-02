@@ -33,10 +33,15 @@ public class EffectsActivity extends Activity {
         addBtn(R.id.fadeOutBtn, () -> { fadeTo(0.0f); setStatus("Fade out berjalan 3 detik. Suara makin pelan sampai diam."); });
         addBtn(R.id.noiseBtn, () -> { eng.setEqBand(8, (short) -1500); eng.setEqBand(9, (short) -1500); setStatus("Noise dihilangkan. Suara desis tinggi dipotong."); });
         addBtn(R.id.bassBtn, () -> { eng.setEqBand(0, (short) 1500); setStatus("Bass dinaikkan."); });
-        addBtn(R.id.echoBtn, () -> { if (eng.reverb != null) eng.reverb.setPreset(PresetReverb.PRESET_LARGEHALL); setStatus("Gema besar diterapkan."); });
-        addBtn(R.id.reverbBtn, () -> { if (eng.reverb != null) eng.reverb.setPreset(PresetReverb.PRESET_SMALLROOM); setStatus("Reverb ruangan kecil diterapkan."); });
+        addBtn(R.id.echoBtn, () -> { startActivity(new Intent(this, ReverbActivity.class)); setStatus("Buka menu gema. Di sana ada pilihan jenis ruangan dan kualitas mixer."); });
+        addBtn(R.id.reverbBtn, () -> { startActivity(new Intent(this, ReverbActivity.class)); setStatus("Buka menu gema. Di sana ada pilihan jenis ruangan dan kualitas mixer."); });
         addBtn(R.id.aiBtn, () -> { eng.setEqBand(2, (short) 1000); eng.setEqBand(3, (short) 1000); eng.setLoudness(500); setStatus("AI lokal memperbaiki suara. Vokal dinaikkan dan suara dikeraskan."); });
         addBtn(R.id.mixBtn, () -> { startActivity(new Intent(this, MixActivity.class)); setStatus("Buka layar campur audio. Pilih dulu mau campur berapa audio."); });
+        Button exportBtn = findViewById(R.id.exportBtn);
+        exportBtn.setOnClickListener(v -> {
+            boolean ok = AudioEngine.get().exportWav(this, "_efek_16bit_44100kHz");
+            setStatus(ok ? "Audio diekspor WAV, judul asli ditambah _efek_16bit_44100kHz." : "Ekspor gagal, coba lagi.");
+        });
         Button backBtn = findViewById(R.id.backBtn);
         backBtn.setOnClickListener(v -> finish());
     }
