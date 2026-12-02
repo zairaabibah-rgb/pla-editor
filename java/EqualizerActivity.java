@@ -28,6 +28,7 @@ public class EqualizerActivity extends Activity {
             else { eng.play(); setStatus("Audio sedang diputar. Geser slider untuk mendengar perubahan."); }
         });
 
+        addChannelSliders();
         setCountBtn(R.id.band10Btn, 10);
         setCountBtn(R.id.band16Btn, 16);
         setCountBtn(R.id.band24Btn, 24);
@@ -80,6 +81,23 @@ public class EqualizerActivity extends Activity {
             });
             box.addView(bar);
         }
+    }
+
+    private void addChannelSliders() {
+        SeekBar left = findViewById(R.id.leftBar);
+        SeekBar right = findViewById(R.id.rightBar);
+        if (left == null || right == null) return;
+        AudioEngine e = AudioEngine.get();
+        left.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(p / 100f, e.rightVol); setStatus("Volume channel kiri: " + p + " persen."); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        right.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { e.setChannelVolume(e.leftVol, p / 100f); setStatus("Volume channel kanan: " + p + " persen."); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
     }
 
     private void setStatus(String text) {
